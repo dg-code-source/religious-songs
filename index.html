@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>गुरबाणी शबद संग्रह — Gurbani Shabad Archive</title>
+  <meta name="description" content="A serene, searchable collection of 31 Gurbani shabads, saloks, and devotional tracks in phonetic Hindi (Devanagari) with YouTube links, bookmarks, reading mode, and print support.">
+  <meta name="theme-color" content="#1b2a4a">
+  <meta property="og:title" content="गुरबाणी शबद संग्रह — Gurbani Shabad Archive">
+  <meta property="og:description" content="31 curated Gurbani shabads and saloks in phonetic Hindi (Devanagari) with YouTube listen links, search, dark mode, bookmarks, and clean print view.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('gurbani_theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        var savedSize = localStorage.getItem('gurbani_font_size');
+        if (savedSize) {
+          document.documentElement.style.setProperty('--lyric-size', savedSize + 'rem');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#shabad-container">Skip to shabads</a>
+
+  <div class="top-rule" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="hero-emblem" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <span class="ik-onkar">ੴ</span>
+        <span class="ornament-line"></span>
+      </div>
+      <h1 class="site-title">गुरबाणी शबद संग्रह</h1>
+      <p class="site-subtitle">Gurbani Shabad Archive &mdash; Phonetic Hindi (Devanagari)</p>
+      <div class="hero-stats" id="hero-stats" aria-live="polite">
+        <span id="stat-shabads">31 Shabads</span>
+        <span class="dot" aria-hidden="true">&bull;</span>
+        <span id="stat-collections">5 Collections</span>
+        <span class="dot" aria-hidden="true">&bull;</span>
+        <span id="stat-lines">578 Lines</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toolbar" aria-label="Search and reading controls">
+    <div class="container toolbar-inner">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search shabad, lyric, author, singer… (press /)"
+          autocomplete="off"
+          aria-label="Search shabads"
+        >
+        <button id="clear-search" class="clear-search hidden" type="button" aria-label="Clear search" title="Clear search">&times;</button>
+      </div>
+
+      <div class="controls-group">
+        <div class="font-controls" role="group" aria-label="Reading font size">
+          <button id="font-dec" class="icon-btn" type="button" title="Decrease font size" aria-label="Decrease font size">A&minus;</button>
+          <span id="font-pct" class="font-pct" aria-live="polite">100%</span>
+          <button id="font-inc" class="icon-btn" type="button" title="Increase font size" aria-label="Increase font size">A+</button>
+        </div>
+
+        <button id="view-toggle" class="icon-btn text-btn" type="button" title="Switch between Card Grid and Book View" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22z"></path>
+            <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22z"></path>
+          </svg>
+          <span id="view-toggle-label">Book View</span>
+        </button>
+
+        <button id="print-page-btn" class="icon-btn" type="button" title="Print visible shabads" aria-label="Print visible shabads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M6 9V3h12v6"></path>
+            <rect x="6" y="14" width="12" height="7"></rect>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          </svg>
+        </button>
+
+        <button id="theme-toggle" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="container filter-bar" id="filter-bar" role="tablist" aria-label="Filter by collection"></div>
+  </nav>
+
+  <main class="container main-content">
+    <div class="results-bar" id="results-bar">
+      <p id="results-count" class="results-count" aria-live="polite"></p>
+      <p id="collection-desc" class="collection-desc"></p>
+    </div>
+
+    <section id="shabad-container" class="shabad-grid" aria-label="Shabad listings"></section>
+
+    <div id="empty-state" class="empty-state hidden">
+      <p class="empty-symbol" aria-hidden="true">ੴ</p>
+      <h2>No matching shabads found</h2>
+      <p id="empty-message">Try a different search term or switch collections.</p>
+      <button id="reset-filters-btn" class="primary-btn" type="button">Reset filters</button>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-ornament" aria-hidden="true">✦ ੴ ✦</div>
+      <p class="footer-text">
+        Compiled verbatim from the shared
+        <a href="https://share.gemini.google/gkfWrLJoBgFe" target="_blank" rel="noopener noreferrer">Gemini conversation</a>
+        &middot; Duplicate turns and alternate jukebox versions consolidated with timestamp links preserved.
+      </p>
+      <p class="footer-meta">
+        Published on GitHub Pages by
+        <a href="https://github.com/dg-code-source/gurbani" target="_blank" rel="noopener noreferrer">dg-code-source/gurbani</a>
+        &middot;
+        <a href="data/shabads.json" target="_blank" rel="noopener noreferrer">JSON Archive</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Reader Modal -->
+  <div id="reader-modal" class="reader-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="reader-title">
+    <div class="reader-panel" role="document">
+      <div class="reader-topbar no-print">
+        <div class="reader-nav-group">
+          <button id="reader-prev" class="icon-btn" type="button" title="Previous shabad (←)" aria-label="Previous shabad">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6"></path>
+            </svg>
+          </button>
+          <span id="reader-position" class="reader-position"></span>
+          <button id="reader-next" class="icon-btn" type="button" title="Next shabad (→)" aria-label="Next shabad">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 18l6-6-6-6"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="reader-action-group">
+          <button id="reader-font-dec" class="icon-btn" type="button" title="Decrease font size" aria-label="Decrease font size">A&minus;</button>
+          <button id="reader-font-inc" class="icon-btn" type="button" title="Increase font size" aria-label="Increase font size">A+</button>
+          <button id="reader-bookmark" class="icon-btn" type="button" title="Save bookmark" aria-label="Save bookmark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </button>
+          <button id="reader-copy" class="icon-btn" type="button" title="Copy lyrics" aria-label="Copy lyrics">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+          </button>
+          <button id="reader-print" class="icon-btn" type="button" title="Print this shabad" aria-label="Print this shabad">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M6 9V3h12v6"></path>
+              <rect x="6" y="14" width="12" height="7"></rect>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            </svg>
+          </button>
+          <button id="reader-close" class="icon-btn close-btn" type="button" title="Close (Esc)" aria-label="Close reader">&times;</button>
+        </div>
+      </div>
+
+      <article id="reader-article" class="reader-article"></article>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
