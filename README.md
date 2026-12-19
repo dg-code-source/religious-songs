@@ -1,36 +1,37 @@
-# गुरबाणी शबद संग्रह (Gurbani Shabad Archive)
+# धार्मिक गीत व गुरबाणी संग्रह (Religious Songs & Gurbani Archive)
 
-A serene, searchable web archive of **31 curated Gurbani shabads, saloks, and devotional tracks** in **phonetic Hindi (Devanagari)**, extracted verbatim from the shared [Gemini conversation](https://share.gemini.google/gkfWrLJoBgFe) and published with GitHub Pages.
+A serene, searchable web archive of **48 curated Gurbani shabads, aartis, bhajans, saloks, and Sanskrit mantras**, published with GitHub Pages.
 
-🌐 **Live Site:** [https://dg-code-source.github.io/gurbani/](https://dg-code-source.github.io/gurbani/)
+🌐 **Live Site:** [https://dg-code-source.github.io/religious-songs/](https://dg-code-source.github.io/religious-songs/)
+
+## Standalone Markdown Lyric Documents
+
+- **[gurbani-lyrics.md](gurbani-lyrics.md)** — 31 Gurbani shabads (titles and Devanagari lyrics only)
+- **[bhajan-lyrics.md](bhajan-lyrics.md)** — 17 bhajans, aartis, mantras, shlokas, and Gurbani meanings (timestamps and sender metadata stripped)
 
 ## Features
 
-- **Instant search** across Devanagari lyrics, Hindi/English titles, authors, singers, summaries, and collections (press `/` to focus)
-- **Collection filters** + **Saved bookmarks** filter (stored locally in your browser)
+- **Tradition & collection filters:** Browse **All (48)**, **Gurbani (33)**, **Bhajans & Mantras (15)**, individual sub-collections, or your **Saved** bookmarks
+- **Instant search** across Devanagari lyrics, Hindi/English titles, authors, singers, summaries, and translations (press `/` to focus)
 - **Serene ivory / deep navy / saffron-gold theme** with **Light & Dark mode** toggle
 - **Adjustable Devanagari font size** (`A−` / `A+`), remembered across visits
 - **Two reading modes:** Card Grid and Continuous **Book View**, plus a distraction-free **Reader Modal** (`←` / `→` navigation, `Esc` to close, deep-linkable `#id` URLs)
-- **YouTube listen links** on every shabad, including direct timestamps and alternate version links for *Nanak Shah Fakir*
-- **One-click Copy Lyrics** button and **Print-friendly** stylesheets (print the whole view or a single shabad from the Reader)
+- **YouTube listen links** & **reference links** where available (including direct timestamps for *Nanak Shah Fakir*)
+- **One-click Copy Lyrics** button and **Print-friendly** stylesheets
 - **Offline/local ready:** zero build step and zero runtime dependencies (`data.js` works even over `file://`)
 
-## Collections Included (31 Unique Entries)
+## Collections (48 Unique Entries)
 
-| Collection | Count | Notes |
-|---|---:|---|
-| **हर का बिलोवना संग्रह** (*Har Ka Bilovana Playlist*) | 7 | Playlist `PLdGD_iQrbXeEiGz0futRZBV58bDuFBtbO` |
-| **नानक शाह फ़कीर** (*Nanak Shah Fakir Jukebox*) | 11 | All 13 jukebox tracks consolidated with `&t=` timestamps |
-| **बाबा शेख़ फ़रीद सलोक** (*Baba Sheikh Farid Salok*) | 2 | Playlist `PLdGD_iQrbXeGcefEtCkf3jthZUtR1cmb7` |
-| **संत व भगत बाणी संग्रह** (*Sant & Bhagat Bani Playlist*) | 6 | Playlist `PLdGD_iQrbXeHvxvrLuguLAsZCR44OZA__` |
-| **अन्य प्रमुख शबद** (*Individual & Radio Shabads*) | 5 | Standalone & radio YouTube selections |
-
-### Deduplication Notes
-
-- Turns 2–3 (refusal/excerpt for *Main Banjaran Raam Ki*) are consolidated into Turn 1's full Devanagari lyrics (with optional Romanized transliteration and pronunciation notes preserved).
-- Turn 12 (unidentified link for `dXPFQIA1koI`) is consolidated into Turn 13 (*Mera Saha Mai Har Darshan*).
-- *Nanak Shah Fakir* Track 10 (*Nanak Aaya — Ensemble Version*, `37:37`) is linked as an alternate timestamp on Track 9 (*Nanak Aaya*).
-- *Nanak Shah Fakir* Tracks 11 (`43:02`) and 12 (`48:28`, Edited) are combined into a single *Waheguru Waheguru* simran entry with both timestamp links.
+| Tradition | Collection | Count |
+|---|---|---:|
+| **Gurbani** | **हर का बिलोवना संग्रह** (*Har Ka Bilovana Playlist*) | 7 |
+| **Gurbani** | **नानक शाह फ़कीर** (*Nanak Shah Fakir Jukebox*) | 11 |
+| **Gurbani** | **बाबा शेख़ फ़रीद सलोक** (*Baba Sheikh Farid Salok*) | 2 |
+| **Gurbani** | **संत व भगत बाणी संग्रह** (*Sant & Bhagat Bani Playlist*) | 6 |
+| **Gurbani** | **अन्य प्रमुख शबद** (*Individual & Radio Shabads*) | 5 |
+| **Gurbani** | **गुरबाणी व अर्थ** (*Gurbani with Meanings*) | 2 |
+| **Bhajans & Mantras** | **आरती व भजन** (*Aarti & Bhajan*) | 5 |
+| **Bhajans & Mantras** | **मंत्र व श्लोक** (*Mantras & Shlokas*) | 10 |
 
 ## Structure
 
@@ -38,10 +39,12 @@ A serene, searchable web archive of **31 curated Gurbani shabads, saloks, and de
 .
 ├── index.html          # Main portal HTML
 ├── styles.css          # Ivory/navy/saffron theme, dark mode, print styles
-├── app.js              # Vanilla JS search, filters, reader, bookmarks, copy
-├── data.js             # Browser-ready dataset (works with file:// and Pages)
+├── app.js              # Vanilla JS search, tradition/collection filters, reader, bookmarks, copy
+├── data.js             # Browser-ready dataset (48 entries)
 ├── data/
 │   └── shabads.json    # Structured JSON archive
+├── gurbani-lyrics.md   # Gurbani titles & lyrics only
+├── bhajan-lyrics.md    # Bhajans, aartis, mantras & shlokas (clean markdown)
 ├── assets/
 │   └── favicon.svg     # ੴ SVG favicon
 └── .nojekyll           # Serves static files directly on GitHub Pages

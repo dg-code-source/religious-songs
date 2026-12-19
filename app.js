@@ -18,6 +18,7 @@
   const FONT_STEP = 0.1;
 
   const state = {
+    tradition: 'all',
     collection: 'all',
     query: '',
     bookmarks: loadBookmarks(),
@@ -32,6 +33,7 @@
   const els = {
     search: document.getElementById('search-input'),
     clearSearch: document.getElementById('clear-search'),
+    traditionBar: document.getElementById('tradition-bar'),
     filterBar: document.getElementById('filter-bar'),
     container: document.getElementById('shabad-container'),
     resultsCount: document.getElementById('results-count'),
@@ -176,8 +178,13 @@
     if (shabad.artist) lines.push('Sung by: ' + shabad.artist);
     lines.push('');
     lines.push(shabad.stanzas.join('\n\n'));
-    lines.push('');
-    lines.push('Listen: ' + shabad.youtubeUrl);
+    if (shabad.youtubeUrl) {
+      lines.push('');
+      lines.push('Listen: ' + shabad.youtubeUrl);
+    } else if (shabad.sourceUrl) {
+      lines.push('');
+      lines.push('Reference: ' + shabad.sourceUrl);
+    }
     const text = lines.join('\n');
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -220,22 +227,76 @@
     if (state.readerIndex >= 0) syncReaderBookmark();
   }
 
+  function getLinkIcon() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+  }
+
   function renderStats() {
     const totalLines = DATA.shabads.reduce((acc, s) => acc + (s.lineCount || 0), 0);
-    els.statShabads.textContent = DATA.shabads.length + ' Shabads';
+    els.statShabads.textContent = DATA.shabads.length + ' Songs';
     els.statCollections.textContent = DATA.collections.length + ' Collections';
     els.statLines.textContent = totalLines + ' Lines';
   }
 
   function renderFilters() {
+    const gurbaniCount = DATA.shabads.filter(s => (s.tradition || 'gurbani') === 'gurbani').length;
+    const bhajanCount = DATA.shabads.filter(s => s.tradition === 'bhajan').length;
+
+    const traditionPills = [
+      { id: 'all', label: 'All Songs', count: DATA.shabads.length },
+      { id: 'gurbani', label: 'Gurbani', count: gurbaniCount },
+      { id: 'bhajan', label: 'Bhajans & Mantras', count: bhajanCount },
+      { id: 'saved', label: '★ Saved', count: state.bookmarks.size }
+    ];
+
+    els.traditionBar.innerHTML = traditionPills
+      .map(p => {
+        const active = state.tradition === p.id;
+        return (
+          '<button type="button" role="tab" aria-selected="' + active + '" ' +
+          'class="filter-pill tradition-pill' + (active ? ' active' : '') + '" data-tradition="' + escapeHtml(p.id) + '">' +
+          '<span>' + escapeHtml(p.label) + '</span>' +
+          '<span class="pill-count">(' + p.count + ')</span>' +
+          '</button>'
+        );
+      })
+      .join('');
+
+    els.traditionBar.querySelectorAll('.tradition-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tradition = btn.getAttribute('data-tradition');
+        state.collection = 'all';
+        renderFilters();
+        applyAndRender();
+      });
+    });
+
+    const visibleCollections =
+      state.tradition === 'saved'
+        ? []
+        : DATA.collections.filter(c => state.tradition === 'all' || c.tradition === state.tradition);
+
+    if (!visibleCollections.length) {
+      els.filterBar.classList.add('hidden');
+      els.filterBar.innerHTML = '';
+      return;
+    }
+
+    els.filterBar.classList.remove('hidden');
+    const colBaseCount =
+      state.tradition === 'all'
+        ? DATA.shabads.length
+        : state.tradition === 'gurbani'
+          ? gurbaniCount
+          : bhajanCount;
+
     const pills = [
-      { id: 'all', label: 'All', count: DATA.shabads.length },
-      ...DATA.collections.map(c => ({
+      { id: 'all', label: 'All Collections', count: colBaseCount },
+      ...visibleCollections.map(c => ({
         id: c.id,
         label: c.name.replace(' Playlist', '').replace(' Jukebox', ''),
         count: DATA.shabads.filter(s => s.collection === c.id).length
-      })),
-      { id: 'saved', label: '★ Saved', count: state.bookmarks.size }
+      }))
     ];
 
     els.filterBar.innerHTML = pills
@@ -243,7 +304,7 @@
         const active = state.collection === p.id;
         return (
           '<button type="button" role="tab" aria-selected="' + active + '" ' +
-          'class="filter-pill' + (active ? ' active' : '') + '" data-collection="' + escapeHtml(p.id) + '">' +
+          'class="filter-pill sub-pill' + (active ? ' active' : '') + '" data-collection="' + escapeHtml(p.id) + '">' +
           '<span>' + escapeHtml(p.label) + '</span>' +
           '<span class="pill-count">(' + p.count + ')</span>' +
           '</button>'
@@ -286,32 +347,34 @@
   function applyAndRender() {
     const q = state.query.trim();
     state.filtered = DATA.shabads.filter(s => {
-      if (state.collection === 'saved' && !state.bookmarks.has(s.id)) return false;
-      if (state.collection !== 'all' && state.collection !== 'saved' && s.collection !== state.collection) return false;
+      const trad = s.tradition || 'gurbani';
+      if (state.tradition === 'saved' && !state.bookmarks.has(s.id)) return false;
+      if (state.tradition !== 'all' && state.tradition !== 'saved' && trad !== state.tradition) return false;
+      if (state.collection !== 'all' && s.collection !== state.collection) return false;
       return matchesQuery(s, q);
     });
 
     // Update results bar
-    if (state.collection === 'saved') {
+    if (state.tradition === 'saved') {
       els.resultsCount.textContent =
-        state.filtered.length + ' saved shabad' + (state.filtered.length === 1 ? '' : 's');
+        state.filtered.length + ' saved item' + (state.filtered.length === 1 ? '' : 's');
       els.collectionDesc.textContent =
         state.bookmarks.size === 0
-          ? 'Bookmark any shabad to build your personal quick-read collection (stored in this browser).'
-          : 'Your bookmarked shabads stored locally in this browser.';
+          ? 'Bookmark any song, shabad, or mantra to build your personal quick-read collection (stored in this browser).'
+          : 'Your bookmarked items stored locally in this browser.';
     } else if (state.collection !== 'all') {
       const col = collectionMap.get(state.collection);
       els.resultsCount.textContent =
-        'Showing ' + state.filtered.length + ' shabad' + (state.filtered.length === 1 ? '' : 's') +
+        'Showing ' + state.filtered.length + ' item' + (state.filtered.length === 1 ? '' : 's') +
         (q ? ' matching "' + q + '"' : '');
       els.collectionDesc.textContent = col ? col.description : '';
     } else {
       els.resultsCount.textContent =
-        'Showing ' + state.filtered.length + ' of ' + DATA.shabads.length + ' shabads' +
+        'Showing ' + state.filtered.length + ' of ' + DATA.shabads.length + ' songs & mantras' +
         (q ? ' matching "' + q + '"' : '');
       els.collectionDesc.textContent = q
         ? ''
-        : 'Click any shabad title to open the serene reader view, or switch to Book View for continuous reading.';
+        : 'Click any title to open the serene reader view, or switch to Book View for continuous reading.';
     }
 
     renderCards();
@@ -323,8 +386,8 @@
       els.container.innerHTML = '';
       els.emptyState.classList.remove('hidden');
       els.emptyMessage.textContent =
-        state.collection === 'saved' && state.bookmarks.size === 0
-          ? 'Tap the bookmark icon on any shabad to save it here for quick reading.'
+        state.tradition === 'saved' && state.bookmarks.size === 0
+          ? 'Tap the bookmark icon on any item to save it here for quick reading.'
           : 'Try a different search term or switch back to all collections.';
       return;
     }
@@ -374,6 +437,14 @@
           )
           .join('');
 
+        const primaryLinkHtml = s.youtubeUrl
+          ? '<a class="yt-link" href="' + escapeHtml(s.youtubeUrl) + '" target="_blank" rel="noopener noreferrer">' +
+              getYouTubeIcon() + '<span>' + escapeHtml(ytLabel) + '</span></a>'
+          : (s.sourceUrl
+              ? '<a class="yt-link ref-link" href="' + escapeHtml(s.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' +
+                  getLinkIcon() + '<span>' + escapeHtml(s.sourceLabel || 'Reference') + '</span></a>'
+              : '');
+
         return (
           '<article class="shabad-card" data-id="' + escapeHtml(s.id) + '" data-idx="' + idx + '">' +
             '<div class="card-top">' +
@@ -401,11 +472,9 @@
             '<div class="card-footer">' +
               '<div class="card-links">' +
                 '<button type="button" class="read-btn js-open-reader" data-idx="' + idx + '">' +
-                  (isBook ? 'Focus Mode' : 'Read Shabad') +
+                  (isBook ? 'Focus Mode' : 'Read') +
                 '</button>' +
-                '<a class="yt-link" href="' + escapeHtml(s.youtubeUrl) + '" target="_blank" rel="noopener noreferrer">' +
-                  getYouTubeIcon() + '<span>' + escapeHtml(ytLabel) + '</span>' +
-                '</a>' +
+                primaryLinkHtml +
                 altLinksHtml +
               '</div>' +
               '<span class="line-count">' + s.lineCount + ' lines</span>' +
@@ -528,6 +597,18 @@
       ? '<div class="reader-notes-box"><h3>Notes</h3><ul>' + notesItems.join('') + '</ul></div>'
       : '';
 
+    const primaryReaderLink = s.youtubeUrl
+      ? '<a class="yt-link" href="' + escapeHtml(s.youtubeUrl) + '" target="_blank" rel="noopener noreferrer">' +
+          getYouTubeIcon() + '<span>' + escapeHtml(ytLabel) + '</span></a>'
+      : (s.sourceUrl
+          ? '<a class="yt-link ref-link" href="' + escapeHtml(s.sourceUrl) + '" target="_blank" rel="noopener noreferrer">' +
+              getLinkIcon() + '<span>' + escapeHtml(s.sourceLabel || 'Reference') + '</span></a>'
+          : '');
+
+    const linksWrap = (primaryReaderLink || altHtml)
+      ? '<div class="reader-links">' + primaryReaderLink + altHtml + '</div>'
+      : '';
+
     els.readerArticle.innerHTML =
       '<div class="reader-header">' +
         '<div class="reader-emblem" aria-hidden="true">ੴ</div>' +
@@ -535,12 +616,7 @@
         '<p class="reader-title-en">' + escapeHtml(s.titleEn) + '</p>' +
         (meta.length ? '<div class="reader-meta">' + meta.join(' &middot; ') + '</div>' : '') +
         (s.summary ? '<p class="reader-summary">' + escapeHtml(s.summary) + '</p>' : '') +
-        '<div class="reader-links">' +
-          '<a class="yt-link" href="' + escapeHtml(s.youtubeUrl) + '" target="_blank" rel="noopener noreferrer">' +
-            getYouTubeIcon() + '<span>' + escapeHtml(ytLabel) + '</span>' +
-          '</a>' +
-          altHtml +
-        '</div>' +
+        linksWrap +
         toggleRomanHtml +
       '</div>' +
       '<div class="reader-lyrics">' + lyricsHtml + '</div>' +
@@ -593,6 +669,7 @@
   });
 
   els.resetFilters.addEventListener('click', () => {
+    state.tradition = 'all';
     state.collection = 'all';
     state.query = '';
     els.search.value = '';

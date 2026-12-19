@@ -1,39 +1,64 @@
 window.GURBANI_DATA = {
-  "title": "गुरबाणी शबद संग्रह (Gurbani Shabad Archive)",
-  "subtitle": "Phonetic Hindi (Devanagari) Shabad Collection",
+  "title": "धार्मिक गीत व गुरबाणी संग्रह",
+  "subtitle": "Religious Songs, Bhajans, Mantras & Gurbani Archive",
   "sourceShareUrl": "https://share.gemini.google/gkfWrLJoBgFe",
   "generatedDate": "2026-12-19",
-  "deduplicationNote": "Extracted verbatim from 34 Gemini conversation turns. Repeated refusals/excerpts (Turns 2–3, Turn 12) and duplicate jukebox versions (Nanak Aaya Ensemble, Waheguru Waheguru Edited) are consolidated with alternate timestamp links preserved.",
   "collections": [
     {
       "id": "har-ka-bilovana",
       "name": "Har Ka Bilovana Playlist",
       "nameHi": "हर का बिलोवना संग्रह",
-      "description": "Shabads from the YouTube playlist PLdGD_iQrbXeEiGz0futRZBV58bDuFBtbO (7 shabads)."
+      "description": "Shabads from the YouTube playlist PLdGD_iQrbXeEiGz0futRZBV58bDuFBtbO (7 shabads).",
+      "tradition": "gurbani"
     },
     {
       "id": "nanak-shah-fakir",
       "name": "Nanak Shah Fakir Jukebox",
       "nameHi": "नानक शाह फ़कीर",
-      "description": "Tracks from the 2018 film audio jukebox (T-Series), with direct timestamp links. Duplicate ensemble and edited chant tracks are combined."
+      "description": "Tracks from the 2018 film audio jukebox (T-Series), with direct timestamp links. Duplicate ensemble and edited chant tracks are combined.",
+      "tradition": "gurbani"
     },
     {
       "id": "sheikh-farid",
       "name": "Baba Sheikh Farid Salok",
       "nameHi": "बाबा शेख़ फ़रीद सलोक",
-      "description": "Saloks from the YouTube playlist PLdGD_iQrbXeGcefEtCkf3jthZUtR1cmb7 (2 shabads)."
+      "description": "Saloks from the YouTube playlist PLdGD_iQrbXeGcefEtCkf3jthZUtR1cmb7 (2 shabads).",
+      "tradition": "gurbani"
     },
     {
       "id": "bhagat-bani",
       "name": "Sant & Bhagat Bani Playlist",
       "nameHi": "संत व भगत बाणी संग्रह",
-      "description": "Shabads featuring Kabir Ji, Ravidas Ji, Dhanna Ji, and Guru Bani from playlist PLdGD_iQrbXeHvxvrLuguLAsZCR44OZA__ (6 shabads)."
+      "description": "Shabads featuring Kabir Ji, Ravidas Ji, Dhanna Ji, and Guru Bani from playlist PLdGD_iQrbXeHvxvrLuguLAsZCR44OZA__ (6 shabads).",
+      "tradition": "gurbani"
     },
     {
       "id": "individual",
       "name": "Individual & Radio Shabads",
       "nameHi": "अन्य प्रमुख शबद",
-      "description": "Standalone YouTube shabads and devotional radio selections (5 shabads)."
+      "description": "Standalone YouTube shabads and devotional radio selections (5 shabads).",
+      "tradition": "gurbani"
+    },
+    {
+      "id": "aarti-bhajan",
+      "tradition": "bhajan",
+      "name": "Aarti & Bhajan",
+      "nameHi": "आरती व भजन",
+      "description": "Devotional aartis and bhajans including Om Jai Jagdish Hare, Jago Bansiwale Lalna, Poojaniya Prabho Hamare, and Uth Jaag Musafir."
+    },
+    {
+      "id": "mantras-shlokas",
+      "tradition": "bhajan",
+      "name": "Mantras & Shlokas",
+      "nameHi": "मंत्र व श्लोक",
+      "description": "Sacred Sanskrit prayers, peace chants, and mahamantras with transliterations and translations."
+    },
+    {
+      "id": "gurbani-meanings",
+      "tradition": "gurbani",
+      "name": "Gurbani with Meanings",
+      "nameHi": "गुरबाणी व अर्थ",
+      "description": "Mool Mantar, Japji Sahib Pauri 1 with Hindi meaning, and Salok Mahala 9."
     }
   ],
   "shabads": [
@@ -105,7 +130,8 @@ window.GURBANI_DATA = {
         "सभ (sabh) and भौ (bhau): Keep the aspirated भ (bh) light and crisp, especially in shabad vasai bhau jaaye."
       ],
       "note": "From the album Har Ka Bilovana (Shabad Kirtan Gurbani - Divine Amrit Bani). In the recording, each line is sung slowly and often repeated twice before returning to the refrain.",
-      "lineCount": 23
+      "lineCount": 23,
+      "tradition": "gurbani"
     },
     {
       "id": "jyon-jano-tyon-rakh",
@@ -132,7 +158,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 11
+      "lineCount": 11,
+      "tradition": "gurbani"
     },
     {
       "id": "sarvar-hans-dhure-hi-mela",
@@ -160,7 +187,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 14
+      "lineCount": 14,
+      "tradition": "gurbani"
     },
     {
       "id": "thapiya-na-jaye",
@@ -189,7 +217,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": "Pauri 5 of Japji Sahib.",
-      "lineCount": 17
+      "lineCount": 17,
+      "tradition": "gurbani"
     },
     {
       "id": "har-ka-bilovana",
@@ -216,7 +245,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 12
+      "lineCount": 12,
+      "tradition": "gurbani"
     },
     {
       "id": "rain-gawai-soe-kai",
@@ -242,7 +272,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 12
+      "lineCount": 12,
+      "tradition": "gurbani"
     },
     {
       "id": "dhan-nanak-teri-vaddi-kamai",
@@ -269,7 +300,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 18
+      "lineCount": 18,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-sat-guru-nanak",
@@ -293,7 +325,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": "This track sings only these opening lines from Bhai Gurdas Ji's Vaar 1, Pauri 27, repeated with classical vocal variations.",
-      "lineCount": 6
+      "lineCount": 6,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-daya-kapah",
@@ -318,7 +351,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 18
+      "lineCount": 18,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-hak-paraya",
@@ -343,7 +377,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 12
+      "lineCount": 12,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-maas-maas",
@@ -367,7 +402,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 12
+      "lineCount": 12,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-gagan-mein-thaal",
@@ -394,7 +430,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 20
+      "lineCount": 20,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-allah-alakh",
@@ -419,7 +456,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 16
+      "lineCount": 16,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-jaisee-main-aavai",
@@ -454,7 +492,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 28
+      "lineCount": 28,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-khurasan",
@@ -483,7 +522,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 22
+      "lineCount": 22,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-nanak-aaya",
@@ -513,7 +553,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": "Track 10 repeats these same lines in an ensemble arrangement, and Tracks 11 and 12 consist solely of rhythmic \"वाहेगुरु\" chanting.",
-      "lineCount": 7
+      "lineCount": 7,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-waheguru-simran",
@@ -540,7 +581,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": "Combined from jukebox Track 11 [43:02] and Track 12 Edited [48:28], which consist solely of rhythmic \"वाहेगुरु\" chanting.",
-      "lineCount": 2
+      "lineCount": 2,
+      "tradition": "gurbani"
     },
     {
       "id": "nsf-chouthi-poudi",
@@ -572,7 +614,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 22
+      "lineCount": 22,
+      "tradition": "gurbani"
     },
     {
       "id": "buddha-hoa-sheikh-farid",
@@ -601,7 +644,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 36
+      "lineCount": 36,
+      "tradition": "gurbani"
     },
     {
       "id": "farida-mai-janiya-dukh",
@@ -627,7 +671,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 20
+      "lineCount": 20,
+      "tradition": "gurbani"
     },
     {
       "id": "kabir-tu-tu-karta",
@@ -652,7 +697,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 10
+      "lineCount": 10,
+      "tradition": "gurbani"
     },
     {
       "id": "nanak-chinta-mat-karahu",
@@ -691,7 +737,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 68
+      "lineCount": 68,
+      "tradition": "gurbani"
     },
     {
       "id": "meri-meri-karte-janam-gayo",
@@ -720,7 +767,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 25
+      "lineCount": 25,
+      "tradition": "gurbani"
     },
     {
       "id": "mati-ko-putra",
@@ -747,7 +795,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 12
+      "lineCount": 12,
+      "tradition": "gurbani"
     },
     {
       "id": "prani-kya-mera-kya-tera",
@@ -774,7 +823,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 18
+      "lineCount": 18,
+      "tradition": "gurbani"
     },
     {
       "id": "sabh-kai-sangi-nahi-door",
@@ -802,7 +852,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 21
+      "lineCount": 21,
+      "tradition": "gurbani"
     },
     {
       "id": "raam-simar-raam-simar",
@@ -828,7 +879,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 16
+      "lineCount": 16,
+      "tradition": "gurbani"
     },
     {
       "id": "gur-kai-bhaane-jo-chalai",
@@ -856,7 +908,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 29
+      "lineCount": 29,
+      "tradition": "gurbani"
     },
     {
       "id": "mera-saha-mai-har-darshan",
@@ -883,7 +936,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 22
+      "lineCount": 22,
+      "tradition": "gurbani"
     },
     {
       "id": "nanak-dukhiya-sab-sansaar",
@@ -917,7 +971,8 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
-      "lineCount": 24
+      "lineCount": 24,
+      "tradition": "gurbani"
     },
     {
       "id": "nanak-naam-jahaj-hai",
@@ -940,7 +995,509 @@ window.GURBANI_DATA = {
       "romanStanzas": [],
       "pronunciationNotes": [],
       "note": null,
+      "lineCount": 5,
+      "tradition": "gurbani"
+    },
+    {
+      "id": "aarti-prabhu-mere",
+      "tradition": "bhajan",
+      "collection": "aarti-bhajan",
+      "playlistIndex": null,
+      "titleHi": "आरती प्रभु मेरे तन मन धन की",
+      "titleEn": "Aarti Prabhu Mere Tan Man Dhan Ki",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "आरती प्रभु मेरे तन मन धन की,",
+        "जो प्राप्ती मुझे अपने चरण की ॥धृ॥",
+        "और तेरे से मै कुछ नही मंगना,",
+        "मै बंदेका सवाल इतना ॥१॥",
+        "गुन्हेगार मै तेरे चरण का",
+        "तेरे बिना मुझे डर न हो किसीका ॥२॥",
+        "हाथ जोड़ कहे आबाकुमरजी",
+        "गुन्हा माफ कर दो मेरी अर्जी ॥३॥",
+        "ठौर दीजिए निज चरणन में,",
+        "ताकि मन बांधू सिमरण में,",
+        "कुछ भी तो पास नहीं है मेरे,",
+        "अर्पण जो कर सकूँ मैं तेरे,",
+        "जब-जब भी मन हुआ उदास,",
+        "प्रभु जी को पाया मैनें अपने पास,",
+        "धीरज मन में है बंध जाता,",
+        "दर्शन तेरा मैं जब-जब पाता,",
+        "छूट हैं जाते सभी सहारे,",
+        "कल तक जो थे प्राणों से प्यारे।",
+        "कौन किसी का साथ निभाता,",
+        "समय पड़े तो कोई काम न आता,",
+        "तेरा एक सहारा दाता,",
+        "सारी दुनिया का झूठा नाता,",
+        "तुझे छोड़ किसे अपना बनाऊँ,",
+        "मन के अरमां किसे सुनाऊँ,",
+        "तू दाता घट-घट की जाने,",
+        "भला-बुरा सब तु ही पहचाने,",
+        "सुख का इक प्रभु द्वारा तेरा,",
+        "सकल जगत दुःखों ने घेरा,",
+        "निष्ठा मन ऐसी भर जाये,",
+        "अन्य न कोई भी द्वार सुहाये,",
+        "शीश झुका है प्रभु तेरे आगे,",
+        "कटो भव बन्धन के धागे,",
+        "ज्ञान की सदा जली रहे बाती,",
+        "यही अरदास मेरी दिनराती, श्रद्धा के मैं सुमन चढ़ाऊँ,"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 34
+    },
+    {
+      "id": "om-jai-jagdish-hare",
+      "tradition": "bhajan",
+      "collection": "aarti-bhajan",
+      "playlistIndex": null,
+      "titleHi": "ॐ जय जगदीश हरे",
+      "titleEn": "Om Jai Jagdish Hare",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "ॐ जय जगदीश हरे\nस्वामी जय जगदीश हरे\nभक्त जनों के संकट दास जनों के संकट\nक्षण में दूर करे\nॐ जय जगदीश हरे\nॐ जय जगदीश हरे\nस्वामी जय जगदीश हरे\nभक्त ज़नो के संकट दास ज़नो के संकट\nक्षण में दूर करे\nॐ जय जगदीश हरे\nजो ध्यावे फल पावे दुःख बिन से मन का\nस्वामी दुख बिन से मन का\nसुख सम्पति घर आवे\nसुख सम्पति घर आवे\nकष्ट मिटे तन का\nॐ जय जगदीश हरे\nमात पिता तुम मेरे\nशरण गहूं किसकी\nस्वामी शरण गहूं किसकी\nतुम बिन और ना दूजा\nतुम बिन और ना दूजा\nआस करूँ जिसकी\nॐ जय जगदीश हरे\nतुम पूरण परमात्मा\nतुम अंतरियामी\nस्वामी तुम अंतरियामी\nपार ब्रह्म परमेश्वर\nपार ब्रह्म परमेश्वर\nतुम सबके स्वामी\nॐ जय जगदीश हरे\nतुम करुणा के सागर\nतुम पालन करता\nस्वामी तुम पालन करता\nमैं मूरख खलकामी\nमैं सेवक तुम स्वामी\nकृपा करो भर्ता\nॐ जय जगदीश हरे\nतुम हो एक अगोचर\nसबके प्राण पति\nस्वामी सबके प्राण पति\nकिस विध मिलु दयामय\nकिस विध मिलु दयामय\nतुम को मैं कुमति\nॐ जय जगदीश हरे\nदीन बन्धु दुःख हर्ता\nठाकुर तुम मेरे\nस्वामी रक्षक तुम मेरे\nअपने हाथ उठाओ\nअपनी शरण लगाओ\nद्वार पड़ा तेरे\nॐ जय जगदीश हरे\nविषय-विकार मिटाओ पाप हरो देवा\nस्वामी पाप हरो देवा\nश्रद्धा भक्ति बढ़ाओ\nश्रद्धा भक्ति बढ़ाओ\nसन्तन की सेवा\nॐ जय जगदीश हरे\nओम जय जगदीश हरे\nस्वामी जय जगदीश हरे\nभक्त ज़नो के संकट\nदास ज़नो के संकट\nक्षण में दूर करे\nॐ जय जगदीश हरे\nॐ जय जगदीश हरे\nस्वामी जय जगदीश हरे\nभक्त ज़नो के संकट\nदास जनो के संकट\nक्षण में दूर करे\nॐ जय जगदीश हरे"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 69
+    },
+    {
+      "id": "tvameva-mata",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "त्वमेव माता च पिता त्वमेव",
+      "titleEn": "Tvameva Mata Cha Pita Tvameva",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "त्वमेव माता च पिता त्वमेव,\nत्वमेव बन्धुश्च सखा त्वमेव।\nत्वमेव विद्या च द्रविणम त्वमेव,\nत्वमेव सर्वमम देव देवः।।",
+        "You are the mother, you are the father, you are the brother, you are the friend, you are the knowledge, you are the wealth. O god of the gods! You are my everything."
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
       "lineCount": 5
+    },
+    {
+      "id": "guru-brahma",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "गुरुर्ब्रह्मा गुरुर्विष्णुः",
+      "titleEn": "Guru Brahma Guru Vishnu",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "गुरुर्ब्रह्मा गुरुर्विष्णुर्गुरुर्देवो महेश्वरः।\nगुरुरेव परं ब्रह्म तस्मै श्रीगुरवे नमः॥",
+        "gururbrahmā gururviṣṇurgururdevo maheśvaraḥ।\ngurureva paraṃ brahma tasmai śrīgurave namaḥ॥",
+        "गुरु ब्रह्मा है, गुरु विष्णु है, गुरु भगवान है, गुरु महेश्वर है। गुरु ही परम ब्रह्म है, मैं उस श्री गुरु को प्रणाम करता हूँ।",
+        "Guru is Brahma, Guru is Vishnu, Guru is God, Guru is Maheshwara. Guru alone is the Supreme Brahman. I offer my obeisances to that Sri Guru"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 6
+    },
+    {
+      "id": "asato-ma-sadgamaya",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "असतो मा सद्गमय (तमसो मा ज्योतिर्गमय)",
+      "titleEn": "Asato Ma Sadgamaya",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "तमसो मा ज्योतिर्गमय।\nमृत्योर्मा अमृतं गमय।\nॐ शान्तिः शान्तिः शान्तिः॥",
+        "oṃ asato mā sadgamaya।\ntamaso mā jyotirgamaya।\nmṛtyormā amṛtaṃ gamaya।\noṃ śāntiḥ śāntiḥ śāntiḥ॥",
+        "मुझे असत्य से सत्य की ओर ले चलो। मुझे अन्धकार से प्रकाश की ओर ले चलो। मुझे मृत्यु से अमरता की ओर ले चलो॥",
+        "Lead me from untruth to truth. Lead me from darkness to light. Lead me from death to immortality."
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 9
+    },
+    {
+      "id": "om-purnamadah",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "ॐ पूर्णमदः पूर्णमिदं",
+      "titleEn": "Om Purnamadah Purnamidam",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "ॐ पूर्णमदः पूर्णमिदं पूर्णात्पुर्णमुदच्यते\nपूर्णश्य पूर्णमादाय पूर्णमेवावशिष्यते॥\nॐ शान्तिः शान्तिः शान्तिः॥",
+        "oṃ pūrṇamadaḥ pūrṇamidaṃ pūrṇātpurṇamudacyate\npūrṇaśya pūrṇamādāya pūrṇamevāvaśiṣyate॥\noṃ śāntiḥ śāntiḥ śāntiḥ॥",
+        "ओम्! वह अनंत है, और यह (ब्रह्मांड) अनंत है। अनंत से अनंत की प्राप्ति होती है। (तब) अनंत (ब्रह्मांड) की अनंतता लेते हुए, वह अनंत के रूप में अकेला रहता है। ओम्! शांति! शांति! शांति!",
+        "Om! That is the whole. This is the whole. From wholeness emerges wholeness. Wholeness coming from wholeness, wholeness still remains."
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 8
+    },
+    {
+      "id": "om-saha-navavatu",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "ॐ सह नाववतु",
+      "titleEn": "Om Saha Navavatu",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "ॐ सह नाववतु। सह नौ भुनक्तु।\nसह वीर्यं करवावहै।\nतेजस्विनावधीतमस्तु मा विद्विषावहै॥\nॐ शांति, शांति, शांतिः",
+        "oṃ saha nāvavatu। saha nau bhunaktu।\nsaha vīryaṃ karavāvahai।\ntejasvināvadhītamastu mā vidviṣāvahai॥\noṃ śāṃti, śāṃti, śāṃtiḥ",
+        "परमेश्वर हम शिष्य और आचार्य दोनों की साथ-साथ रक्षा करें। हम दोनों को साथ-साथ विद्या के फल का भोग कराए। हम दोनों एकसाथ मिलकर विद्या प्राप्ति का सामर्थ्य प्राप्त करें। हम दोनों का पढ़ा हुआ तेजस्वी हो। हम दोनों परस्पर द्वेष न करें। उक्त तरह की भावना रखने वाले का मन निर्मल रहता है। निर्मल मन से निर्मल भविष्य का उदय होता है।",
+        "May God protect both us disciple and teacher together. Let us both enjoy the fruits of learning together. Let us together get the power to attain education. May the study of both of us be brilliant. Let us not envy each other. The mind of the person having this kind of feeling remains pure. From a pure mind a pure future emerges."
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 10
+    },
+    {
+      "id": "om-sarvesham-svastir",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "ॐ सर्वेषां स्वस्तिर्भवतु",
+      "titleEn": "Om Sarvesham Svastir Bhavatu",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "ॐ सर्वेषां स्वस्तिर्भवतु।\nसर्वेषां शान्तिर्भवतु।\nसर्वेषां पूर्णंभवतु।\nसर्वेषां मङ्गलंभवतु।\nॐ शान्तिः शान्तिः शान्तिः॥",
+        "oṃ sarveṣāṃ svastirbhavatu।\nsarveṣāṃ śāntirbhavatu।\nsarveṣāṃ pūrṇaṃbhavatu।\nsarveṣāṃ maṅgalaṃbhavatu।\noṃ śāntiḥ śāntiḥ śāntiḥ॥",
+        "सब अच्छा हो। सब शांतिपूर्ण हो। सब पूरा हो जाए। सब मंगलमय हो। सब पर शांति हो।",
+        "ॐ May all be well. May all be peaceful. May all be fulfilled. May all be auspicious. May peace be upon all"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 12
+    },
+    {
+      "id": "om-sarve-bhavantu",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "ॐ सर्वे भवन्तु सुखिनः",
+      "titleEn": "Om Sarve Bhavantu Sukhinah",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "ॐ सर्वे भवन्तु सुखिनः\nसर्वे सन्तु निरामयाः।\nसर्वे भद्राणि पश्यन्तु\nमा कश्चिद्दुःखभाग्भवेत्।\nॐ शान्तिः शान्तिः शान्तिः॥",
+        "oṃ sarve bhavantu sukhinaḥ\nsarve santu nirāmayāḥ।\nsarve bhadrāṇi paśyantu\nmā kaścidduḥkhabhāgbhavet।\noṃ śāntiḥ śāntiḥ śāntiḥ॥",
+        "सभी सुखी हों, सभी रोगमुक्त रहें, सभी का जीवन मंगलमय हो, और कोई भी दुःख का भागी न बने। हे भगवन हमें ऐसा वर दो!",
+        "May all be happy, may all be disease free, may all have a happy life, and may no one be a partaker of sorrow. O Lord, give us such a boon!"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 12
+    },
+    {
+      "id": "gayatri-mantra",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "गायत्री मंत्र (ॐ भूर् भुवः स्वः)",
+      "titleEn": "Gayatri Mantra",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "ॐ भूर् भुवः स्वः तत् सवितुर्वरेण्यं\nभर्गो देवस्य धीमहि धियो यो नः प्रचोदयात्॥",
+        "oṃ bhūr bhuvaḥ svaḥ tat saviturvareṇyaṃ\nbhargo devasya dhīmahi dhiyo yo naḥ pracodayāt॥",
+        "ओम, भगवान, पृथ्वी, बीच में स्थान और आकाश है। वही प्रभु है जो परम पूजनीय है। हम उस तेजोमय, सर्वज्ञानी भगवान का ध्यान करते हैं। वह हमारी बुद्धि को सही करे।",
+        "Om, the Lord, is earth, the space in between and the heavens. That Lord is the one who is the most worshipful. We meditate on that effulgent, all-knowledge Lord. May he set our intellects in the right direction."
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 6
+    },
+    {
+      "id": "hare-krishna-mahamantra",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "हरे कृष्ण महामंत्र",
+      "titleEn": "Hare Krishna Mahamantra",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "हरे कृष्ण हरे कृष्ण\nकृष्ण कृष्ण हरे हरे\nहरे राम हरे राम\nराम राम हरे हरे॥"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 4
+    },
+    {
+      "id": "bhumi-mangalam",
+      "tradition": "bhajan",
+      "collection": "mantras-shlokas",
+      "playlistIndex": null,
+      "titleHi": "भूमि मंगलम्",
+      "titleEn": "Bhumi Mangalam",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "भूमि मंगलम्\nउदक मंगलम्\nअग्नि मंगलम्\nवायु मंगलम्\nभूमि मंगलम्\nउदक मंगलम्\nअग्नि मंगलम्\nवायु मंगलम्\nगगन मंगलम्\nसूर्य मंगलम्\nचन्द्र मंगलम्\nजगत मंगलम्\nजगत मंगलम्\nसूर्य मंगलम्\nचन्द्र मंगलम्\nजगत मंगलम्\nजीव मंगलम्\nदेह मंगलम्\nमनो मंगलम्\nआत्म मंगलम्\nजीव मंगलम्\nदेह मंगलम्\nमनो मंगलम्\nआत्म मंगलम्\nसर्व मंगलम् भवतु भवतु भवतु\nसर्व मंगलम् भवतु भवतु भवतु\nसर्व मंगलम् भवतु भवतु भवतु\nसर्व मंगलम् भवतु भवतु भवतु"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 28
+    },
+    {
+      "id": "jago-bansiwale-lalna",
+      "tradition": "bhajan",
+      "collection": "aarti-bhajan",
+      "playlistIndex": null,
+      "titleHi": "जागो वंशीवारे ललना",
+      "titleEn": "Jago Bansiwale Lalna",
+      "author": "Sant Mirabai",
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "जागो वंशीवारे ललना,\nजागो मोरे प्यारे ।\nजागो वंशीवारे ललना,\nजागो मोरे प्यारे ।\nरजनी बीती भोर भयो है,\nघर घर खुले किवारे ।\nगोपी दही मथत सुनियत है,\nकंगना के झनकारे ।",
+        "जागो वंशीवारे ललना,\nजागो मोरे प्यारे ।\nजागो वंशीवारे ललना,\nजागो मोरे प्यारे ।",
+        "उठो लालजी भोर भयो है,\nसुर नर ठाढे द्वारे ।\nग्वाल बाल सब करत कुलाहल,\nग्वाल बाल सब करत कुलाहल,\nजय जय शब्द उचारे ।",
+        "जागो वंशीवारे ललना,\nजागो मोरे प्यारे ।\nजागो वंशीवारे ललना,\nजागो मोरे प्यारे ।",
+        "माखन रोटी हाथ में लीजे,\nगौवन के रखवारे ।\nमीरा के प्रभु गिरिधर नागर,\nसरन आया को तारे ।",
+        "जागो वंशीवारे ललना,\nजागो मोरे प्यारे ।\nजागो वंशीवारे ललना,\nजागो मोरे प्यारे ।"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 29
+    },
+    {
+      "id": "mool-mantar-japji-pauri-1",
+      "tradition": "gurbani",
+      "collection": "gurbani-meanings",
+      "playlistIndex": null,
+      "titleHi": "मूल मंत्र व जपजी साहिब (पौड़ी १) — हिंदी अर्थ सहित",
+      "titleEn": "Mool Mantar & Japji Sahib (Pauri 1)",
+      "author": "Guru Nanak Dev Ji",
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "इक ओंकार\nईश्वर एक है",
+        "सत नाम\nजिसका नाम सत्य है",
+        "कर्ता पुरख\nनिर्माता है",
+        "निर्भ-आओ निर्वैर\nकोई डर नहीं है, कोई नफरत नहीं है",
+        "अकाल मूरत\nसर्वव्यापी है",
+        "अजूनी सैभ्न\nकभी पैदा नहीं हुआ और स्वयं कायम रहने वाला",
+        "गुर परसाद\nगुरु की कृपा से",
+        "जापानी\nपाठ (प्रार्थना)",
+        "आद सच\n(समय की) शुरुआत से ही सत्य",
+        "जुगाड़ सच\nयुगों से सत्य",
+        "है भी सच\nअब सच है",
+        "नानक होसी भी सच\nनानक कहते हैं, यह हमेशा सच रहेगा",
+        "सोचाई सोच ना होव-ए\nसोचने से (ईश्वर को) नहीं जाना जा सकता",
+        "जय सोची लख वार\nभले ही आप एक लाख बार (लाख) सोचें",
+        "चुपाई चुप ना होव-ए-ई\nशांत (मौन) रहने से भी आंतरिक स्थिरता नहीं आएगी",
+        "जय ला-ए राहा लिव तार\nभले ही हमेशा ध्यान में डूबे रहें",
+        "भूखी-आ भूखी ना उट्री\nभूखे को तृप्ति नहीं मिलेगी",
+        "जय बन्ना प्यूरी-आ भार\nभले ही सांसारिक वस्तुओं से लदा हो",
+        "सेहास सी-आनपा लख होह ता\nएक व्यक्ति के पास लाखों बुद्धि हो सकती है",
+        "इक ना चलई नाल\nलेकिन कोई भी आपका साथ नहीं देगा (अंत तक)",
+        "किव साची-आरा हो-ई-ऐ\nतो फिर हम सत्य को कैसे प्राप्त कर सकते हैं?",
+        "किव कूरहाई तूताई पाल\nझूठ को कैसे तोड़ा जा सकता है?",
+        "हुकम राजा-ए चाल्ना नानक लिखी-आ नाल\nनानक कहते हैं, यह आदेश का पालन करने और ईश्वर की इच्छा के अनुसार मार्ग पर चलने से होता है।"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 46
+    },
+    {
+      "id": "gun-gobind-gaio-nahi",
+      "tradition": "gurbani",
+      "collection": "gurbani-meanings",
+      "playlistIndex": null,
+      "titleHi": "गुन गोबिंद गाइओ नही (सलोक महला ९)",
+      "titleEn": "Gun Gobind Gaio Nahi (Salok Mahala 9)",
+      "author": "Guru Tegh Bahadur Ji (Nanak)",
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": "https://www.gurugranthdarpan.net/hindi/1426.html",
+      "sourceLabel": "Guru Granth Darpan (Ang 1426)",
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "गुन गोबिंद गाइओ नही जनमु अकारथ कीनु ॥ कहु नानक हरि भजु मना जिह बिधि जल कउ मीनु ॥१॥"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 1
+    },
+    {
+      "id": "poojaniya-prabho-hamare",
+      "tradition": "bhajan",
+      "collection": "aarti-bhajan",
+      "playlistIndex": null,
+      "titleHi": "पूजनीय प्रभो हमारे",
+      "titleEn": "Poojaniya Prabho Hamare",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "पूजनीय प्रभो हमारे,\nभाव उज्जवल कीजिये ।\nछोड़ देवें छल कपट को,\nमानसिक बल दीजिये ॥ १॥\nवेद की बोलें ऋचाएं,\nसत्य को धारण करें ।\nहर्ष में हो मग्न सारे,\nशोक-सागर से तरें ॥ २॥",
+        "अश्व्मेधादिक रचायें,\nयज्ञ पर-उपकार को ।\nधर्मं- मर्यादा चलाकर,\nलाभ दें संसार को ॥ ३॥",
+        "नित्य श्रद्धा-भक्ति से,\nयज्ञादि हम करते रहें ।\nरोग-पीड़ित विश्व के,\nसंताप सब हरतें रहें ॥ ४॥",
+        "भावना मिट जाये मन से,\nपाप अत्याचार की ।\nकामनाएं पूर्ण होवें,\nयज्ञ से नर-नारि की ॥ ५॥",
+        "लाभकारी हो हवन,\nहर जीवधारी के लिए ।\nवायु जल सर्वत्र हों,\nशुभ गंध को धारण किये ॥ ६॥",
+        "स्वार्थ-भाव मिटे हमारा,\nप्रेम-पथ विस्तार हो ।\n'इदं न मम' का सार्थक,\nप्रत्येक में व्यवहार हो ॥ ७॥",
+        "प्रेमरस में मग्न होकर,\nवंदना हम कर रहे ।\n'नाथ' करुणारूप ! करुणा,\nआपकी सब पर रहे ॥ ८॥"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 32
+    },
+    {
+      "id": "uth-jaag-musafir",
+      "tradition": "bhajan",
+      "collection": "aarti-bhajan",
+      "playlistIndex": null,
+      "titleHi": "उठ जाग मुसाफिर भोर भई",
+      "titleEn": "Uth Jaag Musafir Bhor Bhai",
+      "author": null,
+      "artist": null,
+      "summary": null,
+      "youtubeUrl": null,
+      "sourceUrl": null,
+      "sourceLabel": null,
+      "timestamp": null,
+      "altLinks": [],
+      "stanzas": [
+        "उठ जाग मुसाफिर भोर भई,\nअब रैन कहाँ जो सोवत है ।\nजो सोवत है सो खोवत है,\nजो जागत है सोई पावत है ॥\nउठ नींद से अखियाँ खोल जरा,\nऔर अपने प्रभु में ध्यान लगा ।\nयह प्रीत करन की रीत नहीं,\nप्रभु जागत है तू सोवत है ॥",
+        "उठ जाग मुसाफिर भोर भई,\nअब रैन कहाँ जो सोवत है ।\nजो सोवत है सो खोवत है,\nजो जगत है सोई पावत है ॥",
+        "जो कल करना सो आज कर ले,\nजो आज करे सो अब कर ले ।\nजब चिड़िया ने चुग खेत लिया,\nफिर पछताए क्या होवत है ॥",
+        "उठ जाग मुसाफिर भोर भई,\nअब रैन कहाँ जो सोवत है ।\nजो सोवत है सो खोवत है,\nजो जगत है सोई पावत है ॥",
+        "नादान भुगत अपनी करनी,\nऐ पापी पाप में चैन कहाँ ।\nजब पाप की गठड़ी शीश धरी,\nअब शीश पकड़ क्यूँ रोवत है ॥",
+        "उठ जाग मुसाफिर भोर भई,\nअब रैन कहाँ जो सोवत है ।\nजो सोवत है सो खोवत है,\nजो जगत है सोई पावत है ॥"
+      ],
+      "sections": [],
+      "romanStanzas": [],
+      "pronunciationNotes": [],
+      "note": null,
+      "lineCount": 28
     }
   ]
 };

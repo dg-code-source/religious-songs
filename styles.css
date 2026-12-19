@@ -375,6 +375,23 @@ html:not([data-theme="dark"]) .icon-moon { display: block; }
   opacity: 0.78;
 }
 
+.sub-filter-bar {
+  margin-top: 0.42rem;
+}
+
+.sub-pill {
+  font-size: 0.78rem;
+  padding: 0.28rem 0.72rem;
+}
+
+.ref-link svg {
+  color: var(--gold) !important;
+}
+
+.ref-link:hover {
+  border-color: var(--gold) !important;
+}
+
 /* Main */
 .main-content {
   flex: 1;
