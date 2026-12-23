@@ -6,7 +6,7 @@ A serene, searchable web archive of **48 curated Gurbani shabads, aartis, bhajan
 
 ## Standalone Markdown Lyric Documents
 
-- **[gurbani-lyrics.md](gurbani-lyrics.md)** — 31 Gurbani shabads (titles and Devanagari lyrics only)
+- **[gurbani-lyrics.md](gurbani-lyrics.md)** — 32 Gurbani shabads & banis (including complete Salok Mahala 9 — titles and phonetic Devanagari lyrics only)
 - **[bhajan-lyrics.md](bhajan-lyrics.md)** — 17 bhajans, aartis, mantras, shlokas, and Gurbani meanings (timestamps and sender metadata stripped)
 
 ## Features
