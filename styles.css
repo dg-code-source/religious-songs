@@ -995,6 +995,166 @@ mark {
   padding: 0 2px;
 }
 
+/* Clickable Gurbani Words & Meaning Popover */
+.word-click-hint {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--text-soft);
+  letter-spacing: 0.01em;
+}
+
+.book-word-hint {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-ui);
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
+.g-word {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 1px;
+  border-bottom: 1px dotted rgba(184, 118, 20, 0.42);
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.g-word:hover,
+.g-word:focus-visible,
+.g-word.active-word {
+  background: var(--gold-bg);
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  outline: none;
+}
+
+.g-word:focus-visible {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+[data-theme="dark"] .g-word {
+  border-bottom-color: rgba(229, 169, 76, 0.42);
+}
+
+.word-popover {
+  position: fixed;
+  z-index: 250;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(72vh, 420px);
+  overflow-y: auto;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--border-strong);
+  border-top: 3px solid var(--gold);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text);
+  box-shadow: var(--shadow-lg), 0 0 0 1px rgba(184, 118, 20, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-family: var(--font-ui);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.word-popover[hidden] {
+  display: none !important;
+}
+
+.wp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.wp-dev {
+  font-family: var(--font-deva);
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.wp-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.wp-close-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.wp-roman {
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--text-muted);
+  margin: 0.12rem 0 0.45rem;
+}
+
+.wp-split {
+  display: inline-block;
+  font-family: var(--font-deva);
+  font-size: 0.82rem;
+  color: var(--gold);
+  background: var(--gold-bg);
+  border: 1px solid rgba(184, 118, 20, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 0.12rem 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.wp-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+  align-items: baseline;
+}
+
+.wp-lbl {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-soft);
+}
+
+.wp-val {
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.wp-note {
+  margin-top: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+.wp-freq {
+  margin-top: 0.6rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.74rem;
+  color: var(--text-soft);
+}
+
 /* Toast */
 .toast {
   position: fixed;
@@ -1072,8 +1232,18 @@ mark {
   .site-footer,
   .toast,
   .no-print,
-  .reader-toggle-roman {
+  .reader-toggle-roman,
+  .word-popover,
+  .word-click-hint,
+  .book-word-hint {
     display: none !important;
+  }
+
+  .g-word {
+    border-bottom: none !important;
+    background: none !important;
+    padding: 0 !important;
+    color: inherit !important;
   }
 
   .shabad-grid {

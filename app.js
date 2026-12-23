@@ -7,6 +7,12 @@
     return;
   }
 
+  const GLOSSARY = window.GURBANI_GLOSSARY && typeof window.GURBANI_GLOSSARY === 'object'
+    ? window.GURBANI_GLOSSARY
+    : {};
+  const HAS_GLOSSARY = Object.keys(GLOSSARY).length > 0;
+  const GURBANI_TOKEN_RE = /([\u0900-\u0963\u0971-\u097F]+|ੴ)/g;
+
   const STORAGE_BOOKMARKS = 'gurbani_bookmarks_v1';
   const STORAGE_THEME = 'gurbani_theme';
   const STORAGE_FONT = 'gurbani_font_size';
@@ -26,7 +32,8 @@
     fontSize: loadFontSize(),
     filtered: [],
     readerIndex: -1,
-    showRoman: false
+    showRoman: false,
+    activeWordEl: null
   };
 
   // DOM Elements
@@ -63,10 +70,23 @@
     readerCopy: document.getElementById('reader-copy'),
     readerPrint: document.getElementById('reader-print'),
     readerClose: document.getElementById('reader-close'),
+    // Word Meaning Popover
+    wordPopover: document.getElementById('word-popover'),
+    wpDev: document.getElementById('wp-dev'),
+    wpClose: document.getElementById('wp-close'),
+    wpRoman: document.getElementById('wp-roman'),
+    wpSplit: document.getElementById('wp-split'),
+    wpHiRow: document.getElementById('wp-hi-row'),
+    wpHi: document.getElementById('wp-hi'),
+    wpEnRow: document.getElementById('wp-en-row'),
+    wpEn: document.getElementById('wp-en'),
+    wpNote: document.getElementById('wp-note'),
+    wpFreq: document.getElementById('wp-freq'),
     toast: document.getElementById('toast')
   };
 
   const collectionMap = new Map(DATA.collections.map(c => [c.id, c]));
+  const gurbaniWordFreq = buildGurbaniWordFreq();
 
   let toastTimer = null;
 
@@ -146,11 +166,135 @@
     return safe.replace(re, '<mark>$1</mark>');
   }
 
-  function formatLyricLine(line, query) {
+  function buildGurbaniWordFreq() {
+    const counts = new Map();
+    DATA.shabads.forEach(s => {
+      if ((s.tradition || 'gurbani') !== 'gurbani') return;
+      s.stanzas.forEach(st => {
+        st.split('\n').forEach((line, li) => {
+          if (s.id === 'mool-mantar-japji-pauri-1' && li === 1) return;
+          const trimmed = line.trim();
+          if (trimmed.startsWith('(Returns to refrain:')) return;
+          const cleaned = trimmed.replace('(repeated to close)', '');
+          const matches = cleaned.match(GURBANI_TOKEN_RE);
+          if (!matches) return;
+          matches.forEach(tok => {
+            counts.set(tok, (counts.get(tok) || 0) + 1);
+          });
+        });
+      });
+    });
+    return counts;
+  }
+
+  function wrapGurbaniWords(text, query) {
+    let out = '';
+    let last = 0;
+    GURBANI_TOKEN_RE.lastIndex = 0;
+    let m;
+    while ((m = GURBANI_TOKEN_RE.exec(text)) !== null) {
+      if (m.index > last) {
+        out += highlightText(text.slice(last, m.index), query);
+      }
+      const tok = m[0];
+      if (Object.prototype.hasOwnProperty.call(GLOSSARY, tok)) {
+        out +=
+          '<span class="g-word" role="button" tabindex="0" data-word="' +
+          escapeHtml(tok) + '">' + highlightText(tok, query) + '</span>';
+      } else {
+        out += highlightText(tok, query);
+      }
+      last = m.index + tok.length;
+    }
+    if (last < text.length) {
+      out += highlightText(text.slice(last), query);
+    }
+    return out;
+  }
+
+  function formatLyricLine(line, query, clickableGurbani) {
     const trimmed = line.trim();
-    const isCue = trimmed.startsWith('(Returns to refrain:') || trimmed.endsWith('(repeated to close)');
-    const content = highlightText(line, query);
-    return isCue ? '<span class="refrain-cue">' + content + '</span>' : content;
+    if (trimmed.startsWith('(Returns to refrain:')) {
+      return '<span class="refrain-cue">' + highlightText(line, query) + '</span>';
+    }
+    if (trimmed.endsWith('(repeated to close)')) {
+      const cueIdx = line.lastIndexOf('(repeated to close)');
+      const prefix = line.slice(0, cueIdx);
+      const cue = line.slice(cueIdx);
+      return (
+        (clickableGurbani ? wrapGurbaniWords(prefix, query) : highlightText(prefix, query)) +
+        '<span class="refrain-cue">' + highlightText(cue, query) + '</span>'
+      );
+    }
+    return clickableGurbani ? wrapGurbaniWords(line, query) : highlightText(line, query);
+  }
+
+  function positionWordPopover(anchorEl) {
+    const pop = els.wordPopover;
+    if (!pop || !anchorEl) return;
+    const r = anchorEl.getBoundingClientRect();
+    const pw = Math.min(340, window.innerWidth - 24);
+    const left = Math.max(12, Math.min(r.left, window.innerWidth - pw - 12));
+    const below = r.bottom + 8;
+    const ph = pop.offsetHeight || 160;
+    const top = below + ph > window.innerHeight - 12 ? Math.max(12, r.top - ph - 8) : below;
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  function hideWordPopover() {
+    if (els.wordPopover) els.wordPopover.hidden = true;
+    if (state.activeWordEl) {
+      state.activeWordEl.classList.remove('active-word');
+      state.activeWordEl = null;
+    }
+  }
+
+  function showWordPopover(anchorEl) {
+    if (!els.wordPopover || !anchorEl) return;
+    if (state.activeWordEl === anchorEl && !els.wordPopover.hidden) {
+      hideWordPopover();
+      return;
+    }
+
+    const word = anchorEl.getAttribute('data-word') || anchorEl.textContent.trim();
+    const entry = Object.prototype.hasOwnProperty.call(GLOSSARY, word) ? GLOSSARY[word] : null;
+    const roman = entry ? (entry[0] || '') : '';
+    const en = entry ? (entry[1] || '') : '';
+    const hi = entry ? (entry[2] || '') : '';
+    const split = entry && entry[3] ? entry[3] : '';
+
+    if (state.activeWordEl) state.activeWordEl.classList.remove('active-word');
+    state.activeWordEl = anchorEl;
+    anchorEl.classList.add('active-word');
+
+    els.wpDev.textContent = word;
+    els.wpRoman.textContent = roman;
+    els.wpRoman.hidden = !roman;
+    els.wpSplit.textContent = split;
+    els.wpSplit.hidden = !split;
+    els.wpHi.textContent = hi;
+    els.wpHiRow.hidden = !hi;
+    els.wpEn.textContent = en;
+    els.wpEnRow.hidden = !en;
+
+    if (!hi && !en) {
+      els.wpNote.textContent = 'No meaning entry available for this word yet.';
+      els.wpNote.hidden = false;
+    } else {
+      els.wpNote.hidden = true;
+    }
+
+    const count = gurbaniWordFreq.get(word) || 0;
+    if (count > 0) {
+      els.wpFreq.textContent = 'Appears ' + count + ' time' + (count === 1 ? '' : 's') + ' across Gurbani archive';
+      els.wpFreq.hidden = false;
+    } else {
+      els.wpFreq.hidden = true;
+    }
+
+    els.wordPopover.hidden = false;
+    positionWordPopover(anchorEl);
   }
 
   function showToast(msg) {
@@ -345,6 +489,7 @@
   }
 
   function applyAndRender() {
+    hideWordPopover();
     const q = state.query.trim();
     state.filtered = DATA.shabads.filter(s => {
       const trad = s.tradition || 'gurbani';
@@ -405,26 +550,33 @@
         if (s.author) metaParts.push('<span>' + highlightText(s.author, q) + '</span>');
         if (s.artist) metaParts.push('<span>' + highlightText(s.artist, q) + '</span>');
 
+        const isGurbani = (s.tradition || 'gurbani') === 'gurbani';
+        const isMeaningPair = s.id === 'mool-mantar-japji-pauri-1';
         let lyricsHtml = '';
         if (isBook) {
-          lyricsHtml = s.stanzas
-            .map((st, si) => {
-              const sec = s.sections && s.sections[si];
-              const labelHtml = sec
-                ? '<a class="book-section-label" href="' + escapeHtml(sec.url || s.youtubeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(sec.label) + '</a>'
-                : '';
-              const lines = st
-                .split('\n')
-                .map(line => formatLyricLine(line, q))
-                .join('\n');
-              return labelHtml + '<p class="book-stanza">' + lines + '</p>';
-            })
-            .join('');
+          const hintHtml = isGurbani && HAS_GLOSSARY
+            ? '<p class="book-word-hint no-print">Tap any underlined word for Hindi &amp; English meaning</p>'
+            : '';
+          lyricsHtml =
+            hintHtml +
+            s.stanzas
+              .map((st, si) => {
+                const sec = s.sections && s.sections[si];
+                const labelHtml = sec
+                  ? '<a class="book-section-label" href="' + escapeHtml(sec.url || s.youtubeUrl) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(sec.label) + '</a>'
+                  : '';
+                const lines = st
+                  .split('\n')
+                  .map((line, li) => formatLyricLine(line, q, isGurbani && !(isMeaningPair && li === 1)))
+                  .join('\n');
+                return labelHtml + '<p class="book-stanza">' + lines + '</p>';
+              })
+              .join('');
         } else {
           const previewRaw = s.stanzas.slice(0, 2).join('\n');
           const previewLines = previewRaw
             .split('\n')
-            .map(line => formatLyricLine(line, q))
+            .map(line => formatLyricLine(line, q, false))
             .join('\n');
           lyricsHtml = '<p class="card-preview clamped">' + previewLines + '</p>';
         }
@@ -519,6 +671,7 @@
   }
 
   function closeReader() {
+    hideWordPopover();
     state.readerIndex = -1;
     els.modal.classList.add('hidden');
     document.body.style.overflow = '';
@@ -537,6 +690,7 @@
   }
 
   function renderReader() {
+    hideWordPopover();
     const s = state.filtered[state.readerIndex];
     if (!s) return;
     const col = collectionMap.get(s.collection);
@@ -566,6 +720,12 @@
         (state.showRoman ? 'Hide Roman transliteration' : 'Show Roman transliteration') + '</button>'
       : '';
 
+    const isGurbani = (s.tradition || 'gurbani') === 'gurbani';
+    const isMeaningPair = s.id === 'mool-mantar-japji-pauri-1';
+    const wordHintHtml = isGurbani && HAS_GLOSSARY
+      ? '<p class="word-click-hint no-print">Tap any underlined word for Hindi &amp; English meaning</p>'
+      : '';
+
     const lyricsHtml = s.stanzas
       .map((st, si) => {
         const sec = s.sections && s.sections[si];
@@ -577,7 +737,7 @@
 
         const bodyHtml = hLines
           .map((line, li) => {
-            const deva = '<div>' + formatLyricLine(line, '') + '</div>';
+            const deva = '<div>' + formatLyricLine(line, '', isGurbani && !(isMeaningPair && li === 1)) + '</div>';
             const rom =
               state.showRoman && rLines[li]
                 ? '<div class="reader-roman-line">' + escapeHtml(rLines[li]) + '</div>'
@@ -618,6 +778,7 @@
         (s.summary ? '<p class="reader-summary">' + escapeHtml(s.summary) + '</p>' : '') +
         linksWrap +
         toggleRomanHtml +
+        wordHintHtml +
       '</div>' +
       '<div class="reader-lyrics">' + lyricsHtml + '</div>' +
       notesHtml;
@@ -634,6 +795,7 @@
   }
 
   function printReaderOnly() {
+    hideWordPopover();
     document.body.classList.add('printing-reader');
     const cleanup = () => {
       document.body.classList.remove('printing-reader');
@@ -729,7 +891,52 @@
   });
   els.readerPrint.addEventListener('click', printReaderOnly);
 
+  // Word Meaning Popover events (Book View + Reader Modal)
+  function handleWordClick(e) {
+    const wordEl = e.target.closest('.g-word');
+    if (wordEl) {
+      e.stopPropagation();
+      showWordPopover(wordEl);
+    }
+  }
+
+  function handleWordKeydown(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const wordEl = e.target.closest('.g-word');
+    if (wordEl) {
+      e.preventDefault();
+      showWordPopover(wordEl);
+    }
+  }
+
+  els.container.addEventListener('click', handleWordClick);
+  els.container.addEventListener('keydown', handleWordKeydown);
+  els.readerArticle.addEventListener('click', handleWordClick);
+  els.readerArticle.addEventListener('keydown', handleWordKeydown);
+  els.readerArticle.addEventListener('scroll', hideWordPopover);
+
+  if (els.wpClose) {
+    els.wpClose.addEventListener('click', e => {
+      e.stopPropagation();
+      hideWordPopover();
+    });
+  }
+
+  document.addEventListener('click', e => {
+    if (!els.wordPopover || els.wordPopover.hidden) return;
+    if (!els.wordPopover.contains(e.target) && !e.target.closest('.g-word')) {
+      hideWordPopover();
+    }
+  });
+
+  window.addEventListener('resize', hideWordPopover);
+  window.addEventListener('scroll', hideWordPopover, { passive: true });
+
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && els.wordPopover && !els.wordPopover.hidden) {
+      hideWordPopover();
+      return;
+    }
     if (state.readerIndex >= 0) {
       if (e.key === 'Escape') {
         closeReader();

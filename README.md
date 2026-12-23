@@ -13,6 +13,7 @@ A serene, searchable web archive of **48 curated Gurbani shabads, aartis, bhajan
 
 - **Tradition & collection filters:** Browse **All (48)**, **Gurbani (33)**, **Bhajans & Mantras (15)**, individual sub-collections, or your **Saved** bookmarks
 - **Instant search** across Devanagari lyrics, Hindi/English titles, authors, singers, summaries, and translations (press `/` to focus)
+- **Word-meaning overlay (all 33 Gurbani entries):** Click, tap, or press `Enter` on any underlined Gurbani word in Reader Modal or Book View to open a floating popover with its **Hindi** and **English** meaning, Roman pronunciation, compound split (when applicable), and archive frequency — keeping the main text pure and uncluttered
 - **Serene ivory / deep navy / saffron-gold theme** with **Light & Dark mode** toggle
 - **Adjustable Devanagari font size** (`A−` / `A+`), remembered across visits
 - **Two reading modes:** Card Grid and Continuous **Book View**, plus a distraction-free **Reader Modal** (`←` / `→` navigation, `Esc` to close, deep-linkable `#id` URLs)
@@ -41,6 +42,7 @@ A serene, searchable web archive of **48 curated Gurbani shabads, aartis, bhajan
 ├── styles.css          # Ivory/navy/saffron theme, dark mode, print styles
 ├── app.js              # Vanilla JS search, tradition/collection filters, reader, bookmarks, copy
 ├── data.js             # Browser-ready dataset (48 entries)
+├── gurbani-glossary.js # Word-by-word Hindi/English glossary for all 33 Gurbani entries (1,547 terms)
 ├── data/
 │   └── shabads.json    # Structured JSON archive
 ├── gurbani-lyrics.md   # Gurbani titles & lyrics only

@@ -193,9 +193,24 @@
     </div>
   </div>
 
+  <!-- Word Meaning Popover -->
+  <div id="word-popover" class="word-popover" role="dialog" aria-label="Word meaning" aria-live="polite" hidden>
+    <div class="wp-head">
+      <span id="wp-dev" class="wp-dev"></span>
+      <button type="button" id="wp-close" class="wp-close-btn" aria-label="Close word meaning">&times;</button>
+    </div>
+    <div id="wp-roman" class="wp-roman" hidden></div>
+    <div id="wp-split" class="wp-split" hidden></div>
+    <div class="wp-row" id="wp-hi-row"><span class="wp-lbl">हिन्दी</span><span id="wp-hi" class="wp-val"></span></div>
+    <div class="wp-row" id="wp-en-row"><span class="wp-lbl">English</span><span id="wp-en" class="wp-val"></span></div>
+    <div id="wp-note" class="wp-note" hidden></div>
+    <div id="wp-freq" class="wp-freq" hidden></div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="data.js"></script>
+  <script src="gurbani-glossary.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
