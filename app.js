@@ -116,6 +116,7 @@
     printPreviewMeta: document.getElementById('print-preview-meta'),
     printVectorTip: document.getElementById('print-vector-tip'),
     printCancelBtn: document.getElementById('print-cancel-btn'),
+    printSaveHtmlBtn: document.getElementById('print-save-html-btn'),
     printSavePdfBtn: document.getElementById('print-save-pdf-btn'),
     printConfirmBtn: document.getElementById('print-confirm-btn'),
     printRoot: document.getElementById('print-root'),
@@ -1209,7 +1210,7 @@
     );
   }
 
-  function applyDynamicPageRule() {
+  function buildPageRuleText() {
     const prefs = state.printPrefs;
     const cfg = PRINT_SIZE_CONFIG[prefs.pageSize] || PRINT_SIZE_CONFIG.A4;
     const isCutout = cfg.cutout && prefs.cutout;
@@ -1219,14 +1220,17 @@
     const footerCss = showPageNum
       ? '@bottom-center { content: counter(page) " / " counter(pages); font-family: Inter, sans-serif; font-size: ' + cfg.pageNumSize + '; color: #555; }'
       : '@bottom-center { content: none; }';
+    return '@page { size: ' + pageSize + '; margin: ' + margin + '; ' + footerCss + ' }';
+  }
 
+  function applyDynamicPageRule() {
     let styleEl = document.getElementById('dynamic-print-page-style');
     if (!styleEl) {
       styleEl = document.createElement('style');
       styleEl.id = 'dynamic-print-page-style';
       document.head.appendChild(styleEl);
     }
-    styleEl.textContent = '@page { size: ' + pageSize + '; margin: ' + margin + '; ' + footerCss + ' }';
+    styleEl.textContent = buildPageRuleText();
   }
 
   function executePrint() {
@@ -1254,6 +1258,130 @@
         window.print();
       });
     });
+  }
+
+  function buildExportFilename(songs, ext) {
+    const prefs = state.printPrefs;
+    const cfg = PRINT_SIZE_CONFIG[prefs.pageSize] || PRINT_SIZE_CONFIG.A4;
+    const isCutout = cfg.cutout && prefs.cutout;
+    const suffix = isCutout
+      ? cfg.label + '-cutout'
+      : cfg.label + (songs.length > 1 && prefs.pageBreak === 'per-song' ? '-per-song' : '');
+    if (songs.length === 1) {
+      const slug = (songs[0].id || songs[0].titleEn || 'song')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 48);
+      return (slug || 'song') + '-' + suffix + '.' + ext;
+    }
+    const scope = state.tradition === 'saved'
+      ? 'saved-songs'
+      : (state.collection !== 'all'
+          ? state.collection
+          : (state.tradition !== 'all' ? state.tradition : 'religious-songs'));
+    return scope + '-' + suffix + '.' + ext;
+  }
+
+  function buildStandaloneHtml(songs) {
+    const prefs = state.printPrefs;
+    const cfg = PRINT_SIZE_CONFIG[prefs.pageSize] || PRINT_SIZE_CONFIG.A4;
+    const isCutout = cfg.cutout && prefs.cutout;
+    const docTitle = songs.length === 1
+      ? (songs[0].titleHi + (songs[0].titleEn ? ' — ' + songs[0].titleEn : ''))
+      : 'धार्मिक गीत व गुरबाणी संग्रह (' + songs.length + ' Songs)';
+    const sheetWidth = isCutout ? '210mm' : cfg.cssSize.split(' ')[0];
+    const sheetPad = isCutout ? '8mm' : cfg.margin;
+    const pageRule = buildPageRuleText();
+    const contentHtml = buildPrintHtml(songs);
+
+    const standaloneCss = [
+      ':root{--font-deva:"Noto Serif Devanagari","Kohinoor Devanagari","Mangal",serif;--font-display:"Cormorant Garamond",Georgia,serif;--font-ui:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}',
+      '*,*::before,*::after{box-sizing:border-box;}',
+      'body{margin:0;background:#f3efe6;color:#111;font-family:var(--font-deva);line-height:1.6;-webkit-font-smoothing:antialiased;}',
+      '.export-bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#1b2a4a;color:#fff;font-family:var(--font-ui);font-size:13px;}',
+      '.export-bar strong{font-weight:600;}',
+      '.export-bar button{border:1px solid #f0c365;background:#f0c365;color:#111827;border-radius:999px;padding:7px 14px;font-family:var(--font-ui);font-size:13px;font-weight:600;cursor:pointer;}',
+      '.export-sheet{width:min(100%,' + sheetWidth + ');margin:16px auto;padding:' + sheetPad + ';background:#fff;box-shadow:0 6px 28px rgba(0,0,0,0.12);border-radius:4px;}',
+      '.print-doc{--p-title-hi:18pt;--p-title-en:11pt;--p-meta:9pt;--p-lyric:12.5pt;--p-line-h:1.85;--p-stanza-gap:9pt;--p-song-gap:14pt;--p-notes:8.5pt;--p-header:9pt;--p-emblem:15pt;--p-scale:1;font-family:var(--font-deva);color:#000;background:#fff;text-rendering:optimizeLegibility;font-kerning:normal;}',
+      '.print-doc.ps-A4{--p-title-hi:18pt;--p-title-en:11pt;--p-meta:8.8pt;--p-lyric:12.5pt;--p-line-h:1.82;--p-stanza-gap:8.5pt;--p-song-gap:14pt;--p-notes:8.5pt;--p-header:8.5pt;--p-emblem:15pt;}',
+      '.print-doc.ps-A5{--p-title-hi:14.5pt;--p-title-en:9pt;--p-meta:7.5pt;--p-lyric:10.2pt;--p-line-h:1.7;--p-stanza-gap:6.5pt;--p-song-gap:11pt;--p-notes:7.2pt;--p-header:7.2pt;--p-emblem:12pt;}',
+      '.print-doc.ps-A6{--p-title-hi:11.5pt;--p-title-en:7.4pt;--p-meta:6.4pt;--p-lyric:8.4pt;--p-line-h:1.58;--p-stanza-gap:5pt;--p-song-gap:9pt;--p-notes:6.2pt;--p-header:6.2pt;--p-emblem:10pt;}',
+      '.print-doc.ps-A7{--p-title-hi:9.2pt;--p-title-en:6.2pt;--p-meta:5.5pt;--p-lyric:7pt;--p-line-h:1.48;--p-stanza-gap:4pt;--p-song-gap:7pt;--p-notes:5.2pt;--p-header:5.2pt;--p-emblem:8.2pt;}',
+      '.print-doc.ps-A8{--p-title-hi:7.2pt;--p-title-en:5pt;--p-meta:4.5pt;--p-lyric:5.6pt;--p-line-h:1.4;--p-stanza-gap:2.8pt;--p-song-gap:5.5pt;--p-notes:4.4pt;--p-header:4.4pt;--p-emblem:6.5pt;}',
+      '.print-doc-header{display:flex;align-items:center;justify-content:space-between;gap:8pt;padding-bottom:4pt;margin-bottom:10pt;border-bottom:0.75pt solid #888;font-family:var(--font-ui);font-size:calc(var(--p-header)*var(--p-scale));color:#444;}',
+      '.print-doc-header-title{font-weight:600;font-family:var(--font-deva);color:#111;}',
+      '.print-song{margin-bottom:var(--p-song-gap);padding-bottom:calc(var(--p-song-gap)*0.6);border-bottom:0.5pt solid #ccc;}',
+      '.print-song:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}',
+      '.print-doc.is-per-song .print-song{page-break-after:always;break-after:page;border-bottom:none;margin-bottom:0;padding-bottom:0;}',
+      '.print-doc.is-per-song .print-song:last-child{page-break-after:auto;break-after:auto;}',
+      '.print-song-header{text-align:center;margin-bottom:calc(var(--p-stanza-gap)*0.85);padding-bottom:calc(var(--p-stanza-gap)*0.45);border-bottom:0.5pt solid #bbb;page-break-after:avoid;break-after:avoid;}',
+      '.print-song-emblem{font-family:var(--font-deva),"Noto Sans Gurmukhi","Kohinoor Gurmukhi",serif;font-size:calc(var(--p-emblem)*var(--p-scale));line-height:1;color:#222;margin-bottom:1.5pt;}',
+      '.print-song-title-hi{margin:0;font-family:var(--font-deva);font-size:calc(var(--p-title-hi)*var(--p-scale));font-weight:700;line-height:1.3;color:#000;}',
+      '.print-song-title-en{margin:1pt 0 0;font-family:var(--font-display);font-size:calc(var(--p-title-en)*var(--p-scale));font-weight:600;color:#333;}',
+      '.print-song-meta{margin:2pt 0 0;font-family:var(--font-ui);font-size:calc(var(--p-meta)*var(--p-scale));color:#444;}',
+      '.print-song-lyrics{font-family:var(--font-deva);font-size:calc(var(--p-lyric)*var(--p-scale));line-height:var(--p-line-h);text-align:center;color:#000;overflow-wrap:break-word;}',
+      '.print-stanza{margin:0 0 var(--p-stanza-gap);page-break-inside:avoid;break-inside:avoid;}',
+      '.print-stanza.print-stanza-long{page-break-inside:auto;break-inside:auto;orphans:3;widows:3;}',
+      '.print-stanza:last-child{margin-bottom:0;}',
+      '.print-stanza-label{font-family:var(--font-ui);font-size:calc(var(--p-meta)*var(--p-scale));font-weight:600;color:#333;margin-bottom:1.5pt;}',
+      '.print-roman-line{font-family:var(--font-ui);font-size:0.78em;font-style:italic;color:#444;line-height:1.35;margin-bottom:1.5pt;}',
+      '.print-refrain-cue{font-size:0.85em;font-style:italic;color:#444;}',
+      '.print-song-notes{margin-top:calc(var(--p-stanza-gap)*0.85);padding:4pt 6pt;border:0.5pt solid #bbb;border-radius:2pt;font-family:var(--font-ui);font-size:calc(var(--p-notes)*var(--p-scale));line-height:1.4;color:#333;text-align:left;page-break-inside:avoid;break-inside:avoid;}',
+      '.print-song-notes p{margin:0 0 2pt;}.print-song-notes ul{margin:0;padding-left:10pt;}',
+      '.print-doc.is-cutout .print-cutout-page{page-break-after:always;break-after:page;}',
+      '.print-doc.is-cutout .print-cutout-page:last-child{page-break-after:auto;break-after:auto;}',
+      '.print-doc.is-cutout .print-cutout-grid{display:grid;justify-content:center;align-content:start;align-items:start;gap:5mm;overflow-x:auto;}',
+      '.print-doc.ps-A7.is-cutout .print-cutout-grid{grid-template-columns:repeat(2,74mm);}',
+      '.print-doc.ps-A8.is-cutout .print-cutout-grid{grid-template-columns:repeat(3,52mm);}',
+      '.print-doc.is-cutout .print-song{margin:0!important;padding:4mm!important;border:0.6pt dashed #777!important;border-radius:0!important;page-break-inside:avoid;break-inside:avoid;page-break-after:auto!important;break-after:auto!important;display:flex;flex-direction:column;justify-content:flex-start;}',
+      '.print-doc.is-cutout .print-song.print-song-tall{page-break-inside:auto;break-inside:auto;}',
+      '.print-doc.ps-A7.is-cutout .print-song{width:74mm;min-height:105mm;}',
+      '.print-doc.ps-A8.is-cutout .print-song{width:52mm;min-height:74mm;padding:3mm!important;}',
+      '.print-cutout-note{font-family:var(--font-ui);font-size:7.5pt;color:#555;text-align:center;margin:0 0 4mm;}',
+      '@media print{' + pageRule + 'body{background:#fff!important;}.no-print{display:none!important;}.export-sheet{width:100%!important;margin:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;}.print-doc.is-cutout .print-cutout-grid{overflow:visible!important;}}'
+    ].join('\n');
+
+    const sizeBadge = cfg.label + (isCutout ? ' cut-out on A4' : ' (' + cfg.cssSize.replace(' ', ' × ') + ')');
+    return (
+      '<!doctype html>\n<html lang="hi">\n<head>\n' +
+      '<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<title>' + escapeHtml(docTitle) + '</title>\n' +
+      '<link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+      '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">\n' +
+      '<style>\n' + standaloneCss + '\n</style>\n' +
+      '</head>\n<body>\n' +
+      '<div class="export-bar no-print">' +
+        '<span><strong>' + escapeHtml(sizeBadge) + '</strong> &middot; ' + songs.length + ' song' + (songs.length === 1 ? '' : 's') + '</span>' +
+        '<button type="button" onclick="window.print()">Print / Save PDF</button>' +
+      '</div>\n' +
+      '<main class="export-sheet">\n' + contentHtml + '\n</main>\n' +
+      '</body>\n</html>\n'
+    );
+  }
+
+  function handleSaveHtmlClick() {
+    const songs = getPrintSongs();
+    if (!songs.length) return;
+    savePrintPrefs();
+    const filename = buildExportFilename(songs, 'html');
+    const html = buildStandaloneHtml(songs);
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 2000);
+    showToast('Saved ' + filename);
+    closePrintModal();
   }
 
   function handleSavePdfClick() {
@@ -1367,6 +1495,7 @@
   // Print Studio Modal bindings
   els.printModalClose.addEventListener('click', closePrintModal);
   els.printCancelBtn.addEventListener('click', closePrintModal);
+  els.printSaveHtmlBtn.addEventListener('click', handleSaveHtmlClick);
   els.printSavePdfBtn.addEventListener('click', handleSavePdfClick);
   els.printConfirmBtn.addEventListener('click', executePrint);
   els.printModal.addEventListener('click', e => {

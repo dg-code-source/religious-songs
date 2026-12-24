@@ -1566,14 +1566,16 @@ mark {
   padding: 0.65rem 1.25rem 0.85rem;
 }
 
+.print-html-btn,
 .print-pdf-btn {
   min-height: 44px;
-  padding: 0.55rem 1.05rem;
+  padding: 0.55rem 0.95rem;
   border-color: var(--navy);
   color: var(--navy);
   font-weight: 600;
 }
 
+.print-html-btn:hover,
 .print-pdf-btn:hover {
   background: var(--gold-bg);
   border-color: var(--gold);
@@ -1973,21 +1975,34 @@ mark {
   }
 
   .print-sheet-footer {
-    justify-content: stretch;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.45rem;
-    padding: 0.55rem 0.9rem 0.8rem;
+    padding: 0.55rem 0.9rem 0.85rem;
   }
 
   .print-sheet-footer .icon-btn,
   .print-sheet-footer .print-confirm-btn {
-    flex: 1;
+    width: 100%;
     min-height: 44px;
-    padding: 0.5rem 0.55rem;
-    font-size: 0.84rem;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.86rem;
   }
 
   #print-cancel-btn {
-    flex: 0.72;
+    order: 4;
+  }
+
+  #print-save-html-btn {
+    order: 2;
+  }
+
+  #print-save-pdf-btn {
+    order: 1;
+  }
+
+  #print-confirm-btn {
+    order: 3;
   }
 
   .print-sheet-footer .text-btn span {
