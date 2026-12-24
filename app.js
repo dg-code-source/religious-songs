@@ -20,11 +20,14 @@
   const STORAGE_PRINT_PREFS = 'gurbani_print_prefs_v1';
 
   const PRINT_SIZE_CONFIG = {
-    A4: { label: 'A4', cssSize: '210mm 297mm', margin: '15mm', cutout: false },
-    A5: { label: 'A5', cssSize: '148mm 210mm', margin: '10mm', cutout: false },
-    A7: { label: 'A7', cssSize: '74mm 105mm', margin: '4.5mm', cutout: true, cols: 2, rows: 2, perSheet: 4 },
-    A8: { label: 'A8', cssSize: '52mm 74mm', margin: '3.5mm', cutout: true, cols: 3, rows: 3, perSheet: 9 }
+    A4: { label: 'A4', cssSize: '210mm 297mm', wMm: 210, hMm: 297, marginMm: 15, margin: '15mm', cutout: false },
+    A5: { label: 'A5', cssSize: '148mm 210mm', wMm: 148, hMm: 210, marginMm: 10, margin: '10mm', cutout: false },
+    A7: { label: 'A7', cssSize: '74mm 105mm', wMm: 74, hMm: 105, marginMm: 4.5, margin: '4.5mm', cutout: true, cols: 2, rows: 2, perSheet: 4 },
+    A8: { label: 'A8', cssSize: '52mm 74mm', wMm: 52, hMm: 74, marginMm: 3.5, margin: '3.5mm', cutout: true, cols: 3, rows: 3, perSheet: 9 }
   };
+
+  const HTML2PDF_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.2/html2pdf.bundle.min.js';
+  let html2pdfLoadPromise = null;
 
   const FONT_MIN = 0.9;
   const FONT_MAX = 1.85;
@@ -111,6 +114,8 @@
     printPreviewStage: document.getElementById('print-preview-stage'),
     printPreviewMeta: document.getElementById('print-preview-meta'),
     printCancelBtn: document.getElementById('print-cancel-btn'),
+    printSavePdfBtn: document.getElementById('print-save-pdf-btn'),
+    printSavePdfLabel: document.getElementById('print-save-pdf-label'),
     printConfirmBtn: document.getElementById('print-confirm-btn'),
     printRoot: document.getElementById('print-root'),
     toast: document.getElementById('toast')
@@ -1162,6 +1167,112 @@
     });
   }
 
+  function loadHtml2Pdf() {
+    if (window.html2pdf) return Promise.resolve(window.html2pdf);
+    if (html2pdfLoadPromise) return html2pdfLoadPromise;
+    html2pdfLoadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = HTML2PDF_CDN;
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.onload = () => {
+        if (window.html2pdf) resolve(window.html2pdf);
+        else reject(new Error('html2pdf failed to initialize'));
+      };
+      s.onerror = () => {
+        html2pdfLoadPromise = null;
+        reject(new Error('Could not load PDF generator'));
+      };
+      document.head.appendChild(s);
+    });
+    return html2pdfLoadPromise;
+  }
+
+  function buildPdfFilename(songs, cfg, isCutout) {
+    const suffix = isCutout ? cfg.label + '-on-A4' : cfg.label;
+    if (songs.length === 1) {
+      const slug = (songs[0].id || songs[0].titleEn || 'song')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 48);
+      return (slug || 'song') + '-' + suffix + '.pdf';
+    }
+    const scope = state.collection !== 'all'
+      ? state.collection
+      : (state.tradition !== 'all' ? state.tradition : 'religious-songs');
+    return scope + '-' + suffix + '.pdf';
+  }
+
+  async function saveAsPdf() {
+    const songs = getPrintSongs();
+    if (!songs.length) return;
+    savePrintPrefs();
+    hideWordPopover();
+
+    const prefs = state.printPrefs;
+    const cfg = PRINT_SIZE_CONFIG[prefs.pageSize] || PRINT_SIZE_CONFIG.A4;
+    const isCutout = cfg.cutout && prefs.cutout;
+    const wMm = isCutout ? 210 : cfg.wMm;
+    const hMm = isCutout ? 297 : cfg.hMm;
+    const marginMm = isCutout ? 8 : cfg.marginMm;
+    const contentWidthMm = Math.max(20, wMm - marginMm * 2);
+    const filename = buildPdfFilename(songs, cfg, isCutout);
+
+    els.printSavePdfBtn.disabled = true;
+    els.printConfirmBtn.disabled = true;
+    els.printSavePdfLabel.textContent = 'Saving…';
+
+    let stage = null;
+    try {
+      const html2pdf = await loadHtml2Pdf();
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      stage = document.createElement('div');
+      stage.className = 'pdf-export-stage';
+      stage.style.width = contentWidthMm + 'mm';
+      stage.innerHTML = buildPrintHtml(songs);
+      document.body.appendChild(stage);
+
+      const target = stage.firstElementChild || stage;
+      const opt = {
+        margin: marginMm,
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.96 },
+        html2canvas: {
+          scale: prefs.pageSize === 'A7' || prefs.pageSize === 'A8' ? 3 : 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        },
+        jsPDF: {
+          unit: 'mm',
+          format: [wMm, hMm],
+          orientation: 'portrait'
+        },
+        pagebreak: {
+          mode: ['css', 'legacy'],
+          avoid: ['.print-stanza', '.print-song-notes', '.print-cutout-grid .print-song']
+        }
+      };
+
+      await html2pdf().set(opt).from(target).save();
+      showToast('Saved ' + filename);
+      closePrintModal();
+    } catch (err) {
+      console.error('PDF export failed:', err);
+      showToast('Direct PDF unavailable — opening Print dialog');
+      executePrint();
+    } finally {
+      if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
+      els.printSavePdfBtn.disabled = false;
+      els.printConfirmBtn.disabled = false;
+      els.printSavePdfLabel.textContent = 'Save PDF';
+    }
+  }
+
   function printReaderOnly() {
     openPrintModal('single');
   }
@@ -1217,6 +1328,7 @@
   // Print Studio Modal bindings
   els.printModalClose.addEventListener('click', closePrintModal);
   els.printCancelBtn.addEventListener('click', closePrintModal);
+  els.printSavePdfBtn.addEventListener('click', saveAsPdf);
   els.printConfirmBtn.addEventListener('click', executePrint);
   els.printModal.addEventListener('click', e => {
     if (e.target === els.printModal) closePrintModal();

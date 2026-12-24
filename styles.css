@@ -1553,6 +1553,26 @@ mark {
   border-top: 1px solid var(--border);
 }
 
+.print-pdf-btn {
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border-color: var(--navy);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.print-pdf-btn:hover {
+  background: var(--gold-bg);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.print-pdf-btn:disabled,
+.print-confirm-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .print-confirm-btn {
   margin-top: 0;
   display: inline-flex;
@@ -1560,7 +1580,7 @@ mark {
   justify-content: center;
   gap: 0.45rem;
   min-height: 44px;
-  padding: 0.6rem 1.35rem;
+  padding: 0.6rem 1.25rem;
   font-weight: 600;
 }
 
@@ -1572,6 +1592,290 @@ mark {
 /* Dedicated print root hidden on screen */
 .print-root {
   display: none;
+}
+
+/* Off-screen stage used during direct PDF generation (html2pdf.js) */
+.pdf-export-stage {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  background: #fff;
+  color: #000;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Shared print / PDF document typography (used in both @media print and direct PDF export) */
+.print-doc {
+  --p-title-hi: 18pt;
+  --p-title-en: 11pt;
+  --p-meta: 9pt;
+  --p-lyric: 12.5pt;
+  --p-line-h: 1.85;
+  --p-stanza-gap: 9pt;
+  --p-song-gap: 14pt;
+  --p-notes: 8.5pt;
+  --p-header: 9pt;
+  --p-emblem: 15pt;
+  --p-scale: 1;
+  font-family: var(--font-deva);
+  color: #000;
+  background: #fff;
+}
+
+/* A4: 210 x 297 mm */
+.print-doc.ps-A4 {
+  --p-title-hi: 18pt;
+  --p-title-en: 11pt;
+  --p-meta: 8.8pt;
+  --p-lyric: 12.5pt;
+  --p-line-h: 1.82;
+  --p-stanza-gap: 8.5pt;
+  --p-song-gap: 14pt;
+  --p-notes: 8.5pt;
+  --p-header: 8.5pt;
+  --p-emblem: 15pt;
+}
+
+/* A5: 148 x 210 mm */
+.print-doc.ps-A5 {
+  --p-title-hi: 14.5pt;
+  --p-title-en: 9pt;
+  --p-meta: 7.5pt;
+  --p-lyric: 10.2pt;
+  --p-line-h: 1.7;
+  --p-stanza-gap: 6.5pt;
+  --p-song-gap: 11pt;
+  --p-notes: 7.2pt;
+  --p-header: 7.2pt;
+  --p-emblem: 12pt;
+}
+
+/* A7: 74 x 105 mm (pocket card) */
+.print-doc.ps-A7 {
+  --p-title-hi: 9.2pt;
+  --p-title-en: 6.2pt;
+  --p-meta: 5.5pt;
+  --p-lyric: 7pt;
+  --p-line-h: 1.48;
+  --p-stanza-gap: 4pt;
+  --p-song-gap: 7pt;
+  --p-notes: 5.2pt;
+  --p-header: 5.2pt;
+  --p-emblem: 8.2pt;
+}
+
+/* A8: 52 x 74 mm (mini card) */
+.print-doc.ps-A8 {
+  --p-title-hi: 7.2pt;
+  --p-title-en: 5pt;
+  --p-meta: 4.5pt;
+  --p-lyric: 5.6pt;
+  --p-line-h: 1.4;
+  --p-stanza-gap: 2.8pt;
+  --p-song-gap: 5.5pt;
+  --p-notes: 4.4pt;
+  --p-header: 4.4pt;
+  --p-emblem: 6.5pt;
+}
+
+.print-doc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8pt;
+  padding-bottom: 4pt;
+  margin-bottom: 10pt;
+  border-bottom: 0.75pt solid #888;
+  font-family: var(--font-ui);
+  font-size: calc(var(--p-header) * var(--p-scale));
+  color: #444;
+}
+
+.print-doc-header-title {
+  font-weight: 600;
+  font-family: var(--font-deva);
+  color: #111;
+}
+
+/* Continuous flow: allow next song to start right below a small song */
+.print-song {
+  margin-bottom: var(--p-song-gap);
+  padding-bottom: calc(var(--p-song-gap) * 0.6);
+  border-bottom: 0.5pt solid #ccc;
+}
+
+.print-song:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.print-doc.is-per-song .print-song {
+  page-break-after: always;
+  break-after: page;
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.print-doc.is-per-song .print-song:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
+.print-song-header {
+  text-align: center;
+  margin-bottom: calc(var(--p-stanza-gap) * 0.85);
+  padding-bottom: calc(var(--p-stanza-gap) * 0.45);
+  border-bottom: 0.5pt solid #bbb;
+  page-break-after: avoid;
+  break-after: avoid;
+}
+
+.print-song-emblem {
+  font-size: calc(var(--p-emblem) * var(--p-scale));
+  line-height: 1;
+  color: #222;
+  margin-bottom: 1.5pt;
+}
+
+.print-song-title-hi {
+  margin: 0;
+  font-family: var(--font-deva);
+  font-size: calc(var(--p-title-hi) * var(--p-scale));
+  font-weight: 700;
+  line-height: 1.3;
+  color: #000;
+}
+
+.print-song-title-en {
+  margin: 1pt 0 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--p-title-en) * var(--p-scale));
+  font-weight: 600;
+  color: #333;
+}
+
+.print-song-meta {
+  margin: 2pt 0 0;
+  font-family: var(--font-ui);
+  font-size: calc(var(--p-meta) * var(--p-scale));
+  color: #444;
+}
+
+.print-song-lyrics {
+  font-family: var(--font-deva);
+  font-size: calc(var(--p-lyric) * var(--p-scale));
+  line-height: var(--p-line-h);
+  text-align: center;
+  color: #000;
+  overflow-wrap: break-word;
+}
+
+.print-stanza {
+  margin: 0 0 var(--p-stanza-gap);
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.print-stanza:last-child {
+  margin-bottom: 0;
+}
+
+.print-stanza-label {
+  font-family: var(--font-ui);
+  font-size: calc(var(--p-meta) * var(--p-scale));
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 1.5pt;
+}
+
+.print-roman-line {
+  font-family: var(--font-ui);
+  font-size: 0.78em;
+  font-style: italic;
+  color: #444;
+  line-height: 1.35;
+  margin-bottom: 1.5pt;
+}
+
+.print-refrain-cue {
+  font-size: 0.85em;
+  font-style: italic;
+  color: #444;
+}
+
+.print-song-notes {
+  margin-top: calc(var(--p-stanza-gap) * 0.85);
+  padding: 4pt 6pt;
+  border: 0.5pt solid #bbb;
+  border-radius: 2pt;
+  font-family: var(--font-ui);
+  font-size: calc(var(--p-notes) * var(--p-scale));
+  line-height: 1.4;
+  color: #333;
+  text-align: left;
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.print-song-notes p {
+  margin: 0 0 2pt;
+}
+
+.print-song-notes ul {
+  margin: 0;
+  padding-left: 10pt;
+}
+
+/* A4 Cut-out Sheet for A7 (2x2) and A8 (3x3) */
+.print-doc.is-cutout .print-cutout-grid {
+  display: grid;
+  justify-content: center;
+  align-content: start;
+  gap: 5mm;
+}
+
+.print-doc.ps-A7.is-cutout .print-cutout-grid {
+  grid-template-columns: repeat(2, 74mm);
+}
+
+.print-doc.ps-A8.is-cutout .print-cutout-grid {
+  grid-template-columns: repeat(3, 52mm);
+}
+
+.print-doc.is-cutout .print-song {
+  margin: 0 !important;
+  padding: 4mm !important;
+  border: 0.6pt dashed #777 !important;
+  border-radius: 0 !important;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  page-break-after: auto !important;
+  break-after: auto !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.print-doc.ps-A7.is-cutout .print-song {
+  width: 74mm;
+  min-height: 105mm;
+}
+
+.print-doc.ps-A8.is-cutout .print-song {
+  width: 52mm;
+  min-height: 74mm;
+  padding: 3mm !important;
+}
+
+.print-cutout-note {
+  font-family: var(--font-ui);
+  font-size: 7.5pt;
+  color: #555;
+  text-align: center;
+  margin: 0 0 4mm;
 }
 
 /* Responsive */
@@ -1624,16 +1928,24 @@ mark {
 
   .print-sheet-footer {
     justify-content: stretch;
+    gap: 0.45rem;
+    padding: 0.75rem 0.9rem;
   }
 
   .print-sheet-footer .icon-btn,
   .print-sheet-footer .print-confirm-btn {
     flex: 1;
     min-height: 44px;
+    padding: 0.5rem 0.55rem;
+    font-size: 0.84rem;
   }
 
   .print-sheet-footer .text-btn span {
     display: inline;
+  }
+
+  #print-cancel-btn {
+    flex: 0.75;
   }
 }
 
@@ -1664,273 +1976,6 @@ mark {
     width: 100% !important;
     background: #fff !important;
     color: #000 !important;
-  }
-
-  .print-doc {
-    --p-title-hi: 18pt;
-    --p-title-en: 11pt;
-    --p-meta: 9pt;
-    --p-lyric: 12.5pt;
-    --p-line-h: 1.85;
-    --p-stanza-gap: 10pt;
-    --p-song-gap: 20pt;
-    --p-notes: 8.5pt;
-    --p-header: 9pt;
-    --p-emblem: 15pt;
-    --p-scale: 1;
-    font-family: var(--font-deva);
-    color: #000;
-  }
-
-  /* A4: 210 x 297 mm */
-  .print-doc.ps-A4 {
-    --p-title-hi: 18pt;
-    --p-title-en: 11pt;
-    --p-meta: 8.8pt;
-    --p-lyric: 12.5pt;
-    --p-line-h: 1.85;
-    --p-stanza-gap: 10pt;
-    --p-song-gap: 22pt;
-    --p-notes: 8.5pt;
-    --p-header: 8.5pt;
-    --p-emblem: 16pt;
-  }
-
-  /* A5: 148 x 210 mm */
-  .print-doc.ps-A5 {
-    --p-title-hi: 14.5pt;
-    --p-title-en: 9pt;
-    --p-meta: 7.5pt;
-    --p-lyric: 10.2pt;
-    --p-line-h: 1.72;
-    --p-stanza-gap: 7.5pt;
-    --p-song-gap: 16pt;
-    --p-notes: 7.2pt;
-    --p-header: 7.2pt;
-    --p-emblem: 12.5pt;
-  }
-
-  /* A7: 74 x 105 mm (pocket card) */
-  .print-doc.ps-A7 {
-    --p-title-hi: 9.2pt;
-    --p-title-en: 6.2pt;
-    --p-meta: 5.5pt;
-    --p-lyric: 7pt;
-    --p-line-h: 1.5;
-    --p-stanza-gap: 4.5pt;
-    --p-song-gap: 9pt;
-    --p-notes: 5.2pt;
-    --p-header: 5.2pt;
-    --p-emblem: 8.5pt;
-  }
-
-  /* A8: 52 x 74 mm (mini card) */
-  .print-doc.ps-A8 {
-    --p-title-hi: 7.2pt;
-    --p-title-en: 5pt;
-    --p-meta: 4.5pt;
-    --p-lyric: 5.6pt;
-    --p-line-h: 1.42;
-    --p-stanza-gap: 3pt;
-    --p-song-gap: 7pt;
-    --p-notes: 4.4pt;
-    --p-header: 4.4pt;
-    --p-emblem: 6.8pt;
-  }
-
-  .print-doc-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8pt;
-    padding-bottom: 4pt;
-    margin-bottom: 10pt;
-    border-bottom: 0.75pt solid #888;
-    font-family: var(--font-ui);
-    font-size: calc(var(--p-header) * var(--p-scale));
-    color: #444;
-  }
-
-  .print-doc-header-title {
-    font-weight: 600;
-    font-family: var(--font-deva);
-    color: #111;
-  }
-
-  .print-song {
-    margin-bottom: var(--p-song-gap);
-    padding-bottom: calc(var(--p-song-gap) * 0.55);
-    border-bottom: 0.5pt solid #ccc;
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  .print-song:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-  }
-
-  .print-doc.is-per-song .print-song {
-    page-break-after: always;
-    break-after: page;
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  .print-doc.is-per-song .print-song:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
-
-  .print-song-header {
-    text-align: center;
-    margin-bottom: calc(var(--p-stanza-gap) * 0.9);
-    padding-bottom: calc(var(--p-stanza-gap) * 0.55);
-    border-bottom: 0.5pt solid #bbb;
-  }
-
-  .print-song-emblem {
-    font-size: calc(var(--p-emblem) * var(--p-scale));
-    line-height: 1;
-    color: #222;
-    margin-bottom: 1.5pt;
-  }
-
-  .print-song-title-hi {
-    margin: 0;
-    font-family: var(--font-deva);
-    font-size: calc(var(--p-title-hi) * var(--p-scale));
-    font-weight: 700;
-    line-height: 1.3;
-    color: #000;
-  }
-
-  .print-song-title-en {
-    margin: 1pt 0 0;
-    font-family: var(--font-display);
-    font-size: calc(var(--p-title-en) * var(--p-scale));
-    font-weight: 600;
-    color: #333;
-  }
-
-  .print-song-meta {
-    margin: 2pt 0 0;
-    font-family: var(--font-ui);
-    font-size: calc(var(--p-meta) * var(--p-scale));
-    color: #444;
-  }
-
-  .print-song-lyrics {
-    font-family: var(--font-deva);
-    font-size: calc(var(--p-lyric) * var(--p-scale));
-    line-height: var(--p-line-h);
-    text-align: center;
-    color: #000;
-    overflow-wrap: break-word;
-  }
-
-  .print-stanza {
-    margin: 0 0 var(--p-stanza-gap);
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  .print-stanza:last-child {
-    margin-bottom: 0;
-  }
-
-  .print-stanza-label {
-    font-family: var(--font-ui);
-    font-size: calc(var(--p-meta) * var(--p-scale));
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 1.5pt;
-  }
-
-  .print-roman-line {
-    font-family: var(--font-ui);
-    font-size: 0.78em;
-    font-style: italic;
-    color: #444;
-    line-height: 1.35;
-    margin-bottom: 1.5pt;
-  }
-
-  .print-refrain-cue {
-    font-size: 0.85em;
-    font-style: italic;
-    color: #444;
-  }
-
-  .print-song-notes {
-    margin-top: calc(var(--p-stanza-gap) * 0.9);
-    padding: 4pt 6pt;
-    border: 0.5pt solid #bbb;
-    border-radius: 2pt;
-    font-family: var(--font-ui);
-    font-size: calc(var(--p-notes) * var(--p-scale));
-    line-height: 1.4;
-    color: #333;
-    text-align: left;
-  }
-
-  .print-song-notes p {
-    margin: 0 0 2pt;
-  }
-
-  .print-song-notes ul {
-    margin: 0;
-    padding-left: 10pt;
-  }
-
-  /* A4 Cut-out Sheet for A7 (2x2) and A8 (3x3) */
-  .print-doc.is-cutout .print-cutout-grid {
-    display: grid;
-    justify-content: center;
-    align-content: start;
-    gap: 5mm;
-  }
-
-  .print-doc.ps-A7.is-cutout .print-cutout-grid {
-    grid-template-columns: repeat(2, 74mm);
-  }
-
-  .print-doc.ps-A8.is-cutout .print-cutout-grid {
-    grid-template-columns: repeat(3, 52mm);
-  }
-
-  .print-doc.is-cutout .print-song {
-    margin: 0 !important;
-    padding: 4mm !important;
-    border: 0.6pt dashed #777 !important;
-    border-radius: 0 !important;
-    page-break-inside: avoid;
-    break-inside: avoid;
-    page-break-after: auto !important;
-    break-after: auto !important;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-  }
-
-  .print-doc.ps-A7.is-cutout .print-song {
-    width: 74mm;
-    min-height: 105mm;
-  }
-
-  .print-doc.ps-A8.is-cutout .print-song {
-    width: 52mm;
-    min-height: 74mm;
-    padding: 3mm !important;
-  }
-
-  .print-cutout-note {
-    font-family: var(--font-ui);
-    font-size: 7.5pt;
-    color: #555;
-    text-align: center;
-    margin: 0 0 4mm;
   }
 
   /* Legacy fallback when printing without Print Studio */
