@@ -76,6 +76,14 @@ def verify_pdf(pdf_path: Path, expected_size: str) -> None:
     print(f"[OK] {pdf_path.name}: {w_mm:.1f}x{h_mm:.1f}mm, {deva_chars} live Devanagari chars")
 
 
+def song_has_roman(s: dict) -> bool:
+    return bool(s.get("romanStanzas"))
+
+
+def song_has_notes(s: dict) -> bool:
+    return bool(s.get("summary") or s.get("note") or s.get("pronunciationNotes"))
+
+
 def build_pdfs(root: Path, out_dir: Path, verify: bool = False) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     songs_dir = out_dir / "songs"
@@ -83,6 +91,7 @@ def build_pdfs(root: Path, out_dir: Path, verify: bool = False) -> None:
 
     data = json.loads((root / "data" / "shabads.json").read_text(encoding="utf-8"))
     shabads = data["shabads"]
+    collections = data["collections"]
     all_ids = [s["id"] for s in shabads]
     gurbani_ids = [s["id"] for s in shabads if (s.get("tradition") or "gurbani") == "gurbani"]
     bhajan_ids = [s["id"] for s in shabads if s.get("tradition") == "bhajan"]
@@ -92,6 +101,11 @@ def build_pdfs(root: Path, out_dir: Path, verify: bool = False) -> None:
         ("gurbani", gurbani_ids),
         ("bhajan", bhajan_ids),
     ]
+    for col in collections:
+        cid = col["id"]
+        cids = [s["id"] for s in shabads if s.get("collection") == cid]
+        if cids:
+            groups.append((cid, cids))
 
     httpd, port = start_static_server(root)
     manifest_files: dict[str, str] = {}
@@ -129,30 +143,55 @@ def build_pdfs(root: Path, out_dir: Path, verify: bool = False) -> None:
                 )
                 manifest_files[manifest_key] = f"pdfs/{rel_path}"
 
-            # 1. Individual song PDFs (A4, A5, A6, A7, A8)
+            # 1. Individual song PDFs (A4, A5, A6, A7, A8) + Roman & Notes toggle variants
             for idx, s in enumerate(shabads, 1):
                 sid = s["id"]
+                has_roman = song_has_roman(s)
+                has_notes = song_has_notes(s)
                 for size in SIZES:
                     is_pocket = size in CUTOUT_SIZES
+                    default_notes = not is_pocket
+                    base_opts = {
+                        "songIds": [sid],
+                        "pageSize": size,
+                        "cutout": False,
+                        "pageBreak": "flow",
+                        "scale": 1,
+                        "includeMeta": True,
+                        "includeHeader": True,
+                    }
+                    # Default variant
                     render_and_save(
-                        {
-                            "songIds": [sid],
-                            "pageSize": size,
-                            "cutout": False,
-                            "pageBreak": "flow",
-                            "scale": 1,
-                            "includeMeta": True,
-                            "includeRoman": False,
-                            "includeNotes": not is_pocket,
-                            "includeHeader": True,
-                        },
+                        {**base_opts, "includeRoman": False, "includeNotes": default_notes},
                         f"songs/{sid}-{size}.pdf",
                         f"song:{sid}:{size}",
                     )
+                    # Roman variant (only for songs that have romanStanzas)
+                    if has_roman:
+                        render_and_save(
+                            {**base_opts, "includeRoman": True, "includeNotes": default_notes},
+                            f"songs/{sid}-{size}-roman.pdf",
+                            f"song:{sid}:{size}:roman",
+                        )
+                    # Inverted notes variant (only for songs that have notes/summary)
+                    if has_notes:
+                        alt_notes = not default_notes
+                        notes_tag = "notes" if alt_notes else "no-notes"
+                        render_and_save(
+                            {**base_opts, "includeRoman": False, "includeNotes": alt_notes},
+                            f"songs/{sid}-{size}-{notes_tag}.pdf",
+                            f"song:{sid}:{size}:{notes_tag}",
+                        )
+                        if has_roman:
+                            render_and_save(
+                                {**base_opts, "includeRoman": True, "includeNotes": alt_notes},
+                                f"songs/{sid}-{size}-roman-{notes_tag}.pdf",
+                                f"song:{sid}:{size}:roman-{notes_tag}",
+                            )
                 if idx % 12 == 0 or idx == len(shabads):
                     print(f"Rendered single songs: {idx}/{len(shabads)}")
 
-            # 2. Group PDFs (all, gurbani, bhajan)
+            # 2. Group PDFs (all, gurbani, bhajan, plus all 8 collections)
             for gname, gids in groups:
                 for size in SIZES:
                     is_pocket = size in CUTOUT_SIZES
@@ -211,8 +250,11 @@ def build_pdfs(root: Path, out_dir: Path, verify: bool = False) -> None:
         sample_id = all_ids[0]
         for size in SIZES:
             verify_pdf(songs_dir / f"{sample_id}-{size}.pdf", size)
+        verify_pdf(songs_dir / "main-banjaran-raam-ki-A4-roman.pdf", "A4")
         verify_pdf(out_dir / "all-A4.pdf", "A4")
         verify_pdf(out_dir / "all-A6.pdf", "A6")
+        verify_pdf(out_dir / "aarti-bhajan-A5.pdf", "A5")
+        verify_pdf(out_dir / "mantras-shlokas-A7-cutout.pdf", "A4")
         verify_pdf(out_dir / "all-A7-cutout.pdf", "A4")
         verify_pdf(out_dir / "all-A8-cutout.pdf", "A4")
         verify_pdf(songs_dir / "om-jai-jagdish-hare-A4.pdf", "A4")

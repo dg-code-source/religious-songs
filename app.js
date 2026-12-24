@@ -898,32 +898,68 @@
     return state.pdfManifestPromise;
   }
 
+  function songHasRoman(s) {
+    return Array.isArray(s && s.romanStanzas) && s.romanStanzas.length > 0;
+  }
+
+  function songHasNotes(s) {
+    return Boolean(
+      s && (s.summary || s.note || (Array.isArray(s.pronunciationNotes) && s.pronunciationNotes.length > 0))
+    );
+  }
+
   function getPrebuiltPdfEntry(songs) {
     const manifest = state.pdfManifest;
-    if (!manifest || !manifest.files) return null;
+    if (!manifest || !manifest.files || !songs.length) return null;
     const prefs = state.printPrefs;
     const cfg = PRINT_SIZE_CONFIG[prefs.pageSize] || PRINT_SIZE_CONFIG.A4;
-    const defaultNotes = !cfg.cutout;
-    const isDefaultOptions =
-      Math.abs(prefs.scale - 1) < 0.001 &&
-      prefs.includeMeta === true &&
-      getEffectiveIncludeRoman() === false &&
-      prefs.includeNotes === defaultNotes &&
-      prefs.includeHeader === true;
+    if (
+      Math.abs(prefs.scale - 1) >= 0.001 ||
+      prefs.includeMeta !== true ||
+      prefs.includeHeader !== true
+    ) {
+      return null;
+    }
 
-    if (!isDefaultOptions || !songs.length) return null;
+    const defaultNotes = !cfg.cutout;
+    const wantRoman = getEffectiveIncludeRoman();
+    const wantNotes = prefs.includeNotes;
 
     let key = null;
     if (songs.length === 1 && !prefs.cutout) {
-      key = 'song:' + songs[0].id + ':' + prefs.pageSize;
+      const s = songs[0];
+      const hasRoman = songHasRoman(s);
+      const hasNotes = songHasNotes(s);
+      const effRoman = hasRoman && wantRoman;
+      const effNotes = hasNotes && wantNotes;
+      const defaultEffNotes = hasNotes && defaultNotes;
+      const notesChanged = hasNotes && effNotes !== defaultEffNotes;
+
+      const base = 'song:' + s.id + ':' + prefs.pageSize;
+      if (!effRoman && !notesChanged) {
+        key = base;
+      } else if (effRoman && !notesChanged) {
+        key = base + ':roman';
+      } else if (!effRoman && notesChanged) {
+        key = base + (effNotes ? ':notes' : ':no-notes');
+      } else {
+        key = base + (effNotes ? ':roman-notes' : ':roman-no-notes');
+      }
     } else if (
       state.printScope === 'all' &&
-      state.collection === 'all' &&
       !state.query.trim() &&
-      (state.tradition === 'all' || state.tradition === 'gurbani' || state.tradition === 'bhajan')
+      state.tradition !== 'saved'
     ) {
-      const mode = cfg.cutout && prefs.cutout ? 'cutout' : prefs.pageBreak;
-      key = 'group:' + state.tradition + ':' + prefs.pageSize + ':' + mode;
+      const groupHasRoman = songs.some(songHasRoman);
+      const groupHasNotes = songs.some(songHasNotes);
+      const effRoman = groupHasRoman && wantRoman;
+      const effNotes = groupHasNotes && wantNotes;
+      const defaultEffNotes = groupHasNotes && defaultNotes;
+      if (!effRoman && effNotes === defaultEffNotes) {
+        const groupName = state.collection !== 'all' ? state.collection : state.tradition;
+        const mode = cfg.cutout && prefs.cutout ? 'cutout' : prefs.pageBreak;
+        key = 'group:' + groupName + ':' + prefs.pageSize + ':' + mode;
+      }
     }
 
     if (!key || !Object.prototype.hasOwnProperty.call(manifest.files, key)) {
