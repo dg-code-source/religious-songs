@@ -1733,6 +1733,7 @@ mark {
 }
 
 .print-song-emblem {
+  font-family: var(--font-deva), 'Noto Sans Gurmukhi', 'Kohinoor Gurmukhi', serif;
   font-size: calc(var(--p-emblem) * var(--p-scale));
   line-height: 1;
   color: #222;
@@ -1776,6 +1777,13 @@ mark {
   margin: 0 0 var(--p-stanza-gap);
   page-break-inside: avoid;
   break-inside: avoid;
+}
+
+.print-stanza.print-stanza-long {
+  page-break-inside: auto;
+  break-inside: auto;
+  orphans: 3;
+  widows: 3;
 }
 
 .print-stanza:last-child {
@@ -1828,11 +1836,22 @@ mark {
   padding-left: 10pt;
 }
 
-/* A4 Cut-out Sheet for A7 (2x2) and A8 (3x3) */
+/* A4 Cut-out Sheet for A7 (2x2 per page) and A8 (3x3 per page) */
+.print-doc.is-cutout .print-cutout-page {
+  page-break-after: always;
+  break-after: page;
+}
+
+.print-doc.is-cutout .print-cutout-page:last-child {
+  page-break-after: auto;
+  break-after: auto;
+}
+
 .print-doc.is-cutout .print-cutout-grid {
   display: grid;
   justify-content: center;
   align-content: start;
+  align-items: start;
   gap: 5mm;
 }
 
@@ -1856,6 +1875,11 @@ mark {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+}
+
+.print-doc.is-cutout .print-song.print-song-tall {
+  page-break-inside: auto;
+  break-inside: auto;
 }
 
 .print-doc.ps-A7.is-cutout .print-song {
@@ -1918,11 +1942,16 @@ mark {
 
   .print-size-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
   }
 
   .print-size-card {
     min-height: 76px;
-    padding: 0.55rem 0.35rem;
+    padding: 0.5rem 0.2rem;
+  }
+
+  .size-dim {
+    font-size: 0.61rem;
   }
 
   .print-vector-tip {
@@ -1960,6 +1989,9 @@ mark {
     margin: 0 !important;
     padding: 0 !important;
     min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
     display: block !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
@@ -1972,6 +2004,8 @@ mark {
 
   body.has-print-job #print-root {
     display: block !important;
+    visibility: visible !important;
+    overflow: visible !important;
     width: 100% !important;
     background: #fff !important;
     color: #000 !important;

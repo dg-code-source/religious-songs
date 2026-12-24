@@ -20,11 +20,11 @@
   const STORAGE_PRINT_PREFS = 'gurbani_print_prefs_v1';
 
   const PRINT_SIZE_CONFIG = {
-    A4: { label: 'A4', cssSize: '210mm 297mm', margin: '15mm', cutout: false },
-    A5: { label: 'A5', cssSize: '148mm 210mm', margin: '10mm', cutout: false },
-    A6: { label: 'A6', cssSize: '105mm 148mm', margin: '7.5mm', cutout: false },
-    A7: { label: 'A7', cssSize: '74mm 105mm', margin: '4.5mm', cutout: true, cols: 2, rows: 2, perSheet: 4 },
-    A8: { label: 'A8', cssSize: '52mm 74mm', margin: '3.5mm', cutout: true, cols: 3, rows: 3, perSheet: 9 }
+    A4: { label: 'A4', cssSize: '210mm 297mm', margin: '15mm', marginFooter: '15mm 15mm 18mm', pageNumSize: '8pt', cutout: false },
+    A5: { label: 'A5', cssSize: '148mm 210mm', margin: '10mm', marginFooter: '10mm 10mm 13mm', pageNumSize: '7pt', cutout: false },
+    A6: { label: 'A6', cssSize: '105mm 148mm', margin: '7.5mm', marginFooter: '7.5mm 7.5mm 10mm', pageNumSize: '6pt', cutout: false },
+    A7: { label: 'A7', cssSize: '74mm 105mm', margin: '4.5mm', marginFooter: '4.5mm 4.5mm 7.5mm', pageNumSize: '4.8pt', cutout: true, cols: 2, rows: 2, perSheet: 4, tallLines: 24 },
+    A8: { label: 'A8', cssSize: '52mm 74mm', margin: '3.5mm', marginFooter: '3.5mm 3.5mm 6mm', pageNumSize: '4pt', cutout: true, cols: 3, rows: 3, perSheet: 9, tallLines: 18 }
   };
 
   const FONT_MIN = 0.9;
@@ -45,7 +45,8 @@
     activeWordEl: null,
     printOpen: false,
     printPrefs: loadPrintPrefs(),
-    printScope: 'all'
+    printScope: 'all',
+    printRomanOverride: null
   };
 
   // DOM Elements
@@ -870,16 +871,24 @@
     return state.filtered.slice();
   }
 
+  function getEffectiveIncludeRoman() {
+    return state.printRomanOverride !== null
+      ? state.printRomanOverride
+      : state.printPrefs.includeRoman;
+  }
+
   function openPrintModal(scope) {
     hideWordPopover();
     const canSingle = state.readerIndex >= 0 && Boolean(state.filtered[state.readerIndex]);
     state.printScope = scope === 'single' && canSingle ? 'single' : 'all';
-    if (canSingle && scope === 'single' && state.showRoman) {
-      state.printPrefs.includeRoman = true;
-    }
+    state.printRomanOverride = canSingle && scope === 'single' && state.showRoman ? true : null;
     if (getPrintSongs().length === 0) {
       showToast('No songs visible to print');
       return;
+    }
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load('400 16px "Noto Serif Devanagari"').catch(() => {});
+      document.fonts.load('700 16px "Noto Serif Devanagari"').catch(() => {});
     }
     state.printOpen = true;
     els.printScopeGroup.classList.toggle('hidden', !canSingle);
@@ -892,6 +901,7 @@
 
   function closePrintModal() {
     state.printOpen = false;
+    state.printRomanOverride = null;
     els.printModal.classList.add('hidden');
     if (state.readerIndex < 0) {
       document.body.style.overflow = '';
@@ -943,7 +953,7 @@
 
     els.printScalePct.textContent = Math.round(prefs.scale * 100) + '%';
     els.printOptMeta.checked = prefs.includeMeta;
-    els.printOptRoman.checked = prefs.includeRoman;
+    els.printOptRoman.checked = getEffectiveIncludeRoman();
     els.printOptNotes.checked = prefs.includeNotes;
     els.printOptHeader.checked = prefs.includeHeader;
 
@@ -984,8 +994,10 @@
         '<div class="preview-paper is-cutout">' +
           '<div class="preview-cutout-grid grid-' + escapeHtml(prefs.pageSize) + '">' + cells + '</div>' +
         '</div>';
+      const sheets = Math.ceil(songs.length / cfg.perSheet);
       els.printPreviewMeta.textContent =
-        'A4 sheet (210 × 297 mm) • ' + cfg.cols + '×' + cfg.rows + ' ' + cfg.label + ' cut-out cards';
+        'A4 sheet (210 × 297 mm) • ' + cfg.cols + '×' + cfg.rows + ' ' + cfg.label + ' cut-out cards' +
+        (sheets > 1 ? ' • ' + sheets + ' sheets' : '');
       return;
     }
 
@@ -1034,6 +1046,7 @@
     const prefs = state.printPrefs;
     const cfg = PRINT_SIZE_CONFIG[prefs.pageSize] || PRINT_SIZE_CONFIG.A4;
     const isCutout = cfg.cutout && prefs.cutout;
+    const includeRoman = getEffectiveIncludeRoman();
 
     const docClasses = ['print-doc', 'ps-' + prefs.pageSize];
     if (isCutout) {
@@ -1047,23 +1060,26 @@
           '<span class="print-doc-header-title">धार्मिक गीत व गुरबाणी संग्रह</span>' +
           '<span>' + escapeHtml(cfg.label) + (songs.length > 1 ? ' • ' + songs.length + ' songs' : '') + '</span>' +
         '</div>'
-      : (isCutout
-          ? '<p class="print-cutout-note">Cut along dashed lines for true ' + escapeHtml(cfg.label) + ' cards (' + escapeHtml(cfg.cssSize.replace(' ', ' × ')) + ')</p>'
-          : '');
+      : '';
 
-    const songsHtml = songs.map(s => {
+    const cutoutNoteHtml =
+      '<p class="print-cutout-note">Cut along dashed lines for true ' +
+      escapeHtml(cfg.label) + ' cards (' + escapeHtml(cfg.cssSize.replace(' ', ' × ')) + ')</p>';
+
+    const renderSongCard = s => {
       const col = collectionMap.get(s.collection);
       const metaParts = [];
       if (col) metaParts.push(col.nameHi);
       if (s.author) metaParts.push(s.author);
       if (s.artist) metaParts.push('Sung by: ' + s.artist);
 
-      const hasRoman = prefs.includeRoman && Array.isArray(s.romanStanzas) && s.romanStanzas.length > 0;
+      const hasRoman = includeRoman && Array.isArray(s.romanStanzas) && s.romanStanzas.length > 0;
       const stanzasHtml = s.stanzas.map((st, si) => {
         const sec = s.sections && s.sections[si];
         const secHtml = sec ? '<div class="print-stanza-label">' + escapeHtml(sec.label) + '</div>' : '';
         const hLines = st.split('\n');
         const rLines = hasRoman && s.romanStanzas[si] ? s.romanStanzas[si].split('\n') : [];
+        const stanzaCls = hLines.length > 12 ? 'print-stanza print-stanza-long' : 'print-stanza';
         const linesHtml = hLines.map((line, li) => {
           const deva = '<div>' + formatPrintLyricLine(line) + '</div>';
           const rom = hasRoman && rLines[li]
@@ -1071,7 +1087,7 @@
             : '';
           return deva + rom;
         }).join('');
-        return '<div class="print-stanza">' + secHtml + linesHtml + '</div>';
+        return '<div class="' + stanzaCls + '">' + secHtml + linesHtml + '</div>';
       }).join('');
 
       const noteItems = [];
@@ -1083,8 +1099,9 @@
         if (list.length) noteItems.push('<ul>' + list.join('') + '</ul>');
       }
 
+      const isTallCutout = isCutout && (s.lineCount || 0) > (cfg.tallLines || 24);
       return (
-        '<article class="print-song">' +
+        '<article class="print-song' + (isTallCutout ? ' print-song-tall' : '') + '">' +
           '<header class="print-song-header">' +
             '<div class="print-song-emblem">ੴ</div>' +
             '<h2 class="print-song-title-hi">' + escapeHtml(s.titleHi) + '</h2>' +
@@ -1099,11 +1116,24 @@
           (noteItems.length ? '<div class="print-song-notes">' + noteItems.join('') + '</div>' : '') +
         '</article>'
       );
-    }).join('');
+    };
 
-    const bodyHtml = isCutout
-      ? '<div class="print-cutout-grid">' + songsHtml + '</div>'
-      : songsHtml;
+    let bodyHtml = '';
+    if (isCutout) {
+      const pages = [];
+      for (let i = 0; i < songs.length; i += cfg.perSheet) {
+        const chunk = songs.slice(i, i + cfg.perSheet).map(renderSongCard).join('');
+        pages.push(
+          '<div class="print-cutout-page">' +
+            cutoutNoteHtml +
+            '<div class="print-cutout-grid">' + chunk + '</div>' +
+          '</div>'
+        );
+      }
+      bodyHtml = pages.join('');
+    } else {
+      bodyHtml = songs.map(renderSongCard).join('');
+    }
 
     return (
       '<div class="' + docClasses.join(' ') + '" style="--p-scale:' + prefs.scale.toFixed(2) + ';">' +
@@ -1118,9 +1148,10 @@
     const cfg = PRINT_SIZE_CONFIG[prefs.pageSize] || PRINT_SIZE_CONFIG.A4;
     const isCutout = cfg.cutout && prefs.cutout;
     const pageSize = isCutout ? '210mm 297mm' : cfg.cssSize;
-    const margin = isCutout ? '8mm' : cfg.margin;
-    const footerCss = prefs.includeHeader && !isCutout
-      ? '@bottom-center { content: counter(page) " / " counter(pages); font-family: Inter, sans-serif; font-size: 7.5pt; color: #555; }'
+    const showPageNum = prefs.includeHeader && !isCutout;
+    const margin = isCutout ? '8mm' : (showPageNum ? cfg.marginFooter : cfg.margin);
+    const footerCss = showPageNum
+      ? '@bottom-center { content: counter(page) " / " counter(pages); font-family: Inter, sans-serif; font-size: ' + cfg.pageNumSize + '; color: #555; }'
       : '@bottom-center { content: none; }';
 
     let styleEl = document.getElementById('dynamic-print-page-style');
@@ -1137,24 +1168,20 @@
     if (!songs.length) return;
     savePrintPrefs();
     hideWordPopover();
-    closePrintModal();
 
     els.printRoot.innerHTML = buildPrintHtml(songs);
     applyDynamicPageRule();
+    closePrintModal();
     document.body.classList.add('has-print-job');
 
     let cleaned = false;
-    let fallbackTimer = null;
     const cleanup = () => {
       if (cleaned) return;
       cleaned = true;
       document.body.classList.remove('has-print-job');
       window.removeEventListener('afterprint', cleanup);
-      if (fallbackTimer) clearTimeout(fallbackTimer);
     };
     window.addEventListener('afterprint', cleanup);
-    // Long fallback for mobile browsers that omit afterprint
-    fallbackTimer = setTimeout(cleanup, 60000);
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -1234,11 +1261,13 @@
     btn.addEventListener('click', () => {
       const next = btn.getAttribute('data-page-size');
       if (!PRINT_SIZE_CONFIG[next]) return;
+      const prevPocket = Boolean((PRINT_SIZE_CONFIG[state.printPrefs.pageSize] || {}).cutout);
+      const nextPocket = Boolean(PRINT_SIZE_CONFIG[next].cutout);
       state.printPrefs.pageSize = next;
-      // Sensible defaults when switching between large and pocket sizes
-      if (next === 'A7' || next === 'A8') {
+      // Only auto-adjust defaults when crossing between normal and pocket sizes
+      if (nextPocket && !prevPocket) {
         state.printPrefs.includeNotes = false;
-      } else {
+      } else if (!nextPocket && prevPocket) {
         state.printPrefs.cutout = false;
         state.printPrefs.includeNotes = true;
       }
@@ -1282,6 +1311,7 @@
   });
 
   els.printOptRoman.addEventListener('change', () => {
+    state.printRomanOverride = null;
     state.printPrefs.includeRoman = els.printOptRoman.checked;
     savePrintPrefs();
     syncPrintModalUI();
