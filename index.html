@@ -244,6 +244,12 @@
               <span class="size-dim">148 × 210 mm</span>
               <span class="size-hint">Half / Booklet</span>
             </button>
+            <button type="button" class="print-size-card" data-page-size="A6" aria-pressed="false">
+              <span class="size-icon size-a6" aria-hidden="true"></span>
+              <span class="size-name">A6</span>
+              <span class="size-dim">105 × 148 mm</span>
+              <span class="size-hint">Compact</span>
+            </button>
             <button type="button" class="print-size-card" data-page-size="A7" aria-pressed="false">
               <span class="size-icon size-a7" aria-hidden="true"></span>
               <span class="size-name">A7</span>
@@ -318,24 +324,19 @@
         </div>
       </div>
 
-      <div class="print-sheet-footer">
-        <button id="print-cancel-btn" class="icon-btn text-btn" type="button">Cancel</button>
-        <button id="print-save-pdf-btn" class="icon-btn text-btn print-pdf-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-            <path d="M12 3v12"></path>
-            <path d="M7 10l5 5 5-5"></path>
-            <path d="M5 21h14"></path>
-          </svg>
-          <span id="print-save-pdf-label">Save PDF</span>
-        </button>
-        <button id="print-confirm-btn" class="primary-btn print-confirm-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-            <path d="M6 9V3h12v6"></path>
-            <rect x="6" y="14" width="12" height="7"></rect>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-          </svg>
-          <span>Print</span>
-        </button>
+      <div class="print-sheet-footer-wrap">
+        <p class="print-vector-tip">For crisp, selectable Hindi PDF text, choose <strong>Save as PDF</strong> in the print dialog.</p>
+        <div class="print-sheet-footer">
+          <button id="print-cancel-btn" class="icon-btn text-btn" type="button">Cancel</button>
+          <button id="print-confirm-btn" class="primary-btn print-confirm-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M6 9V3h12v6"></path>
+              <rect x="6" y="14" width="12" height="7"></rect>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            </svg>
+            <span>Print / Save PDF</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>

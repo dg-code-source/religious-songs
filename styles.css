@@ -1271,8 +1271,8 @@ mark {
 
 .print-size-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.55rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.45rem;
 }
 
 .print-size-card {
@@ -1317,9 +1317,10 @@ mark {
 }
 
 .size-a4 { width: 22px; height: 31px; }
-.size-a5 { width: 17px; height: 24px; }
-.size-a7 { width: 13px; height: 18px; }
-.size-a8 { width: 10px; height: 14px; }
+.size-a5 { width: 18px; height: 25px; }
+.size-a6 { width: 15px; height: 21px; }
+.size-a7 { width: 12px; height: 17px; }
+.size-a8 { width: 9px; height: 13px; }
 
 .size-name {
   font-size: 0.96rem;
@@ -1454,6 +1455,7 @@ mark {
 
 .preview-paper.size-A4 { width: 108px; height: 152px; padding: 10px 9px; font-size: 6.2px; }
 .preview-paper.size-A5 { width: 92px; height: 130px; padding: 8px 7px; font-size: 5.5px; }
+.preview-paper.size-A6 { width: 80px; height: 113px; padding: 6px 6px; font-size: 4.9px; }
 .preview-paper.size-A7 { width: 70px; height: 99px; padding: 5px 5px; font-size: 4.4px; }
 .preview-paper.size-A8 { width: 58px; height: 82px; padding: 4px 4px; font-size: 3.9px; }
 
@@ -1543,34 +1545,25 @@ mark {
   text-align: center;
 }
 
+.print-sheet-footer-wrap {
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+}
+
+.print-vector-tip {
+  margin: 0;
+  padding: 0.5rem 1.25rem 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .print-sheet-footer {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 0.65rem;
-  padding: 0.85rem 1.25rem;
-  background: var(--bg-subtle);
-  border-top: 1px solid var(--border);
-}
-
-.print-pdf-btn {
-  min-height: 44px;
-  padding: 0.55rem 1rem;
-  border-color: var(--navy);
-  color: var(--navy);
-  font-weight: 600;
-}
-
-.print-pdf-btn:hover {
-  background: var(--gold-bg);
-  border-color: var(--gold);
-  color: var(--gold);
-}
-
-.print-pdf-btn:disabled,
-.print-confirm-btn:disabled {
-  opacity: 0.6;
-  cursor: wait;
+  padding: 0.65rem 1.25rem 0.85rem;
 }
 
 .print-confirm-btn {
@@ -1580,7 +1573,7 @@ mark {
   justify-content: center;
   gap: 0.45rem;
   min-height: 44px;
-  padding: 0.6rem 1.25rem;
+  padding: 0.6rem 1.35rem;
   font-weight: 600;
 }
 
@@ -1594,19 +1587,7 @@ mark {
   display: none;
 }
 
-/* Temporary stage used during direct PDF generation (html2pdf.js) */
-.pdf-export-stage {
-  position: absolute;
-  left: 0;
-  top: 0;
-  background: #fff;
-  color: #000;
-  z-index: 150;
-  pointer-events: none;
-  box-shadow: none;
-}
-
-/* Shared print / PDF document typography (used in both @media print and direct PDF export) */
+/* Shared print document typography (crisp live vector text via browser print engine) */
 .print-doc {
   --p-title-hi: 18pt;
   --p-title-en: 11pt;
@@ -1622,6 +1603,9 @@ mark {
   font-family: var(--font-deva);
   color: #000;
   background: #fff;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* A4: 210 x 297 mm */
@@ -1650,6 +1634,20 @@ mark {
   --p-notes: 7.2pt;
   --p-header: 7.2pt;
   --p-emblem: 12pt;
+}
+
+/* A6: 105 x 148 mm */
+.print-doc.ps-A6 {
+  --p-title-hi: 11.5pt;
+  --p-title-en: 7.4pt;
+  --p-meta: 6.4pt;
+  --p-lyric: 8.4pt;
+  --p-line-h: 1.58;
+  --p-stanza-gap: 5pt;
+  --p-song-gap: 9pt;
+  --p-notes: 6.2pt;
+  --p-header: 6.2pt;
+  --p-emblem: 10pt;
 }
 
 /* A7: 74 x 105 mm (pocket card) */
@@ -1919,34 +1917,34 @@ mark {
   }
 
   .print-size-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .print-size-card {
     min-height: 76px;
-    padding: 0.55rem 0.4rem;
+    padding: 0.55rem 0.35rem;
+  }
+
+  .print-vector-tip {
+    padding: 0.45rem 0.9rem 0;
   }
 
   .print-sheet-footer {
     justify-content: stretch;
-    gap: 0.45rem;
-    padding: 0.75rem 0.9rem;
+    gap: 0.5rem;
+    padding: 0.55rem 0.9rem 0.8rem;
   }
 
   .print-sheet-footer .icon-btn,
   .print-sheet-footer .print-confirm-btn {
     flex: 1;
     min-height: 44px;
-    padding: 0.5rem 0.55rem;
-    font-size: 0.84rem;
+    padding: 0.5rem 0.65rem;
+    font-size: 0.88rem;
   }
 
   .print-sheet-footer .text-btn span {
     display: inline;
-  }
-
-  #print-cancel-btn {
-    flex: 0.75;
   }
 }
 
