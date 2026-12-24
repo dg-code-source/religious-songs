@@ -1594,15 +1594,16 @@ mark {
   display: none;
 }
 
-/* Off-screen stage used during direct PDF generation (html2pdf.js) */
+/* Temporary stage used during direct PDF generation (html2pdf.js) */
 .pdf-export-stage {
-  position: fixed;
-  left: -10000px;
+  position: absolute;
+  left: 0;
   top: 0;
   background: #fff;
   color: #000;
-  z-index: -1;
+  z-index: 150;
   pointer-events: none;
+  box-shadow: none;
 }
 
 /* Shared print / PDF document typography (used in both @media print and direct PDF export) */

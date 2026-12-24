@@ -1174,7 +1174,6 @@
       const s = document.createElement('script');
       s.src = HTML2PDF_CDN;
       s.async = true;
-      s.crossOrigin = 'anonymous';
       s.onload = () => {
         if (window.html2pdf) resolve(window.html2pdf);
         else reject(new Error('html2pdf failed to initialize'));
@@ -1186,6 +1185,28 @@
       document.head.appendChild(s);
     });
     return html2pdfLoadPromise;
+  }
+
+  function waitForFontsSafe(timeoutMs) {
+    if (!document.fonts || !document.fonts.ready) return Promise.resolve();
+    return Promise.race([
+      document.fonts.ready.catch(() => {}),
+      new Promise(resolve => setTimeout(resolve, timeoutMs || 1500))
+    ]);
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 3000);
   }
 
   function buildPdfFilename(songs, cfg, isCutout) {
@@ -1222,30 +1243,41 @@
     els.printSavePdfBtn.disabled = true;
     els.printConfirmBtn.disabled = true;
     els.printSavePdfLabel.textContent = 'Saving…';
+    showToast('Generating PDF…');
 
     let stage = null;
     try {
       const html2pdf = await loadHtml2Pdf();
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
+      await waitForFontsSafe(1500);
 
       stage = document.createElement('div');
       stage.className = 'pdf-export-stage';
       stage.style.width = contentWidthMm + 'mm';
+      stage.style.padding = '0';
       stage.innerHTML = buildPrintHtml(songs);
       document.body.appendChild(stage);
 
+      // Let browser lay out fonts and Devanagari shaping inside visible viewport coords
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
       const target = stage.firstElementChild || stage;
+      const measuredHeight = Math.max(1, target.scrollHeight || target.offsetHeight || 1000);
+      const preferredScale = (prefs.pageSize === 'A7' || prefs.pageSize === 'A8') ? 2.5 : 2;
+      // Stay safely under mobile browser HTML5 canvas height limits (~12,000 px)
+      const maxSafeScale = Math.max(0.75, Math.min(preferredScale, 12000 / measuredHeight));
+
       const opt = {
         margin: marginMm,
         filename: filename,
-        image: { type: 'jpeg', quality: 0.96 },
+        image: { type: 'jpeg', quality: 0.94 },
         html2canvas: {
-          scale: prefs.pageSize === 'A7' || prefs.pageSize === 'A8' ? 3 : 2,
+          scale: maxSafeScale,
           useCORS: true,
           backgroundColor: '#ffffff',
-          logging: false
+          logging: false,
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: Math.max(target.scrollWidth || 800, 320)
         },
         jsPDF: {
           unit: 'mm',
@@ -1254,16 +1286,24 @@
         },
         pagebreak: {
           mode: ['css', 'legacy'],
-          avoid: ['.print-stanza', '.print-song-notes', '.print-cutout-grid .print-song']
+          avoid: isCutout
+            ? ['.print-cutout-grid .print-song']
+            : ['.print-stanza', '.print-song-notes']
         }
       };
 
-      await html2pdf().set(opt).from(target).save();
+      const worker = html2pdf().set(opt).from(target).toPdf();
+      const pdfBlob = await worker.outputPdf('blob');
+      if (!pdfBlob || pdfBlob.size === 0) {
+        throw new Error('Generated PDF was empty');
+      }
+
+      triggerBlobDownload(pdfBlob, filename);
       showToast('Saved ' + filename);
       closePrintModal();
     } catch (err) {
       console.error('PDF export failed:', err);
-      showToast('Direct PDF unavailable — opening Print dialog');
+      showToast('PDF download failed — opening Print dialog');
       executePrint();
     } finally {
       if (stage && stage.parentNode) stage.parentNode.removeChild(stage);
