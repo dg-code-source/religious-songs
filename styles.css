@@ -1566,6 +1566,20 @@ mark {
   padding: 0.65rem 1.25rem 0.85rem;
 }
 
+.print-pdf-btn {
+  min-height: 44px;
+  padding: 0.55rem 1.05rem;
+  border-color: var(--navy);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.print-pdf-btn:hover {
+  background: var(--gold-bg);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
 .print-confirm-btn {
   margin-top: 0;
   display: inline-flex;
@@ -1573,7 +1587,7 @@ mark {
   justify-content: center;
   gap: 0.45rem;
   min-height: 44px;
-  padding: 0.6rem 1.35rem;
+  padding: 0.6rem 1.25rem;
   font-weight: 600;
 }
 
@@ -1960,7 +1974,7 @@ mark {
 
   .print-sheet-footer {
     justify-content: stretch;
-    gap: 0.5rem;
+    gap: 0.45rem;
     padding: 0.55rem 0.9rem 0.8rem;
   }
 
@@ -1968,8 +1982,12 @@ mark {
   .print-sheet-footer .print-confirm-btn {
     flex: 1;
     min-height: 44px;
-    padding: 0.5rem 0.65rem;
-    font-size: 0.88rem;
+    padding: 0.5rem 0.55rem;
+    font-size: 0.84rem;
+  }
+
+  #print-cancel-btn {
+    flex: 0.72;
   }
 
   .print-sheet-footer .text-btn span {

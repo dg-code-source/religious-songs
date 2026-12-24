@@ -46,7 +46,9 @@
     printOpen: false,
     printPrefs: loadPrintPrefs(),
     printScope: 'all',
-    printRomanOverride: null
+    printRomanOverride: null,
+    pdfManifest: null,
+    pdfManifestPromise: null
   };
 
   // DOM Elements
@@ -112,7 +114,9 @@
     printOptHeader: document.getElementById('print-opt-header'),
     printPreviewStage: document.getElementById('print-preview-stage'),
     printPreviewMeta: document.getElementById('print-preview-meta'),
+    printVectorTip: document.getElementById('print-vector-tip'),
     printCancelBtn: document.getElementById('print-cancel-btn'),
+    printSavePdfBtn: document.getElementById('print-save-pdf-btn'),
     printConfirmBtn: document.getElementById('print-confirm-btn'),
     printRoot: document.getElementById('print-root'),
     toast: document.getElementById('toast')
@@ -877,6 +881,60 @@
       : state.printPrefs.includeRoman;
   }
 
+  function loadPdfManifest() {
+    if (state.pdfManifest) return Promise.resolve(state.pdfManifest);
+    if (state.pdfManifestPromise) return state.pdfManifestPromise;
+    state.pdfManifestPromise = fetch('pdfs/manifest.json', { cache: 'no-cache' })
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => {
+        if (data && typeof data === 'object') {
+          state.pdfManifest = data;
+          if (state.printOpen) syncPrintModalUI();
+        }
+        return state.pdfManifest;
+      })
+      .catch(() => null);
+    return state.pdfManifestPromise;
+  }
+
+  function getPrebuiltPdfEntry(songs) {
+    const manifest = state.pdfManifest;
+    if (!manifest || !manifest.files) return null;
+    const prefs = state.printPrefs;
+    const cfg = PRINT_SIZE_CONFIG[prefs.pageSize] || PRINT_SIZE_CONFIG.A4;
+    const defaultNotes = !cfg.cutout;
+    const isDefaultOptions =
+      Math.abs(prefs.scale - 1) < 0.001 &&
+      prefs.includeMeta === true &&
+      getEffectiveIncludeRoman() === false &&
+      prefs.includeNotes === defaultNotes &&
+      prefs.includeHeader === true;
+
+    if (!isDefaultOptions || !songs.length) return null;
+
+    let key = null;
+    if (songs.length === 1 && !prefs.cutout) {
+      key = 'song:' + songs[0].id + ':' + prefs.pageSize;
+    } else if (
+      state.printScope === 'all' &&
+      state.collection === 'all' &&
+      !state.query.trim() &&
+      (state.tradition === 'all' || state.tradition === 'gurbani' || state.tradition === 'bhajan')
+    ) {
+      const mode = cfg.cutout && prefs.cutout ? 'cutout' : prefs.pageBreak;
+      key = 'group:' + state.tradition + ':' + prefs.pageSize + ':' + mode;
+    }
+
+    if (!key || !Object.prototype.hasOwnProperty.call(manifest.files, key)) {
+      return null;
+    }
+    const relPath = manifest.files[key];
+    return {
+      url: relPath,
+      filename: relPath.split('/').pop() || ('religious-songs-' + prefs.pageSize + '.pdf')
+    };
+  }
+
   function openPrintModal(scope) {
     hideWordPopover();
     const canSingle = state.readerIndex >= 0 && Boolean(state.filtered[state.readerIndex]);
@@ -890,6 +948,7 @@
       document.fonts.load('400 16px "Noto Serif Devanagari"').catch(() => {});
       document.fonts.load('700 16px "Noto Serif Devanagari"').catch(() => {});
     }
+    loadPdfManifest();
     state.printOpen = true;
     els.printScopeGroup.classList.toggle('hidden', !canSingle);
     syncPrintModalUI();
@@ -956,6 +1015,13 @@
     els.printOptRoman.checked = getEffectiveIncludeRoman();
     els.printOptNotes.checked = prefs.includeNotes;
     els.printOptHeader.checked = prefs.includeHeader;
+
+    if (els.printVectorTip) {
+      const prebuilt = getPrebuiltPdfEntry(songs);
+      els.printVectorTip.innerHTML = prebuilt
+        ? '<strong>Save PDF</strong> downloads a crisp, selectable live-text Hindi PDF directly.'
+        : 'For custom layouts, <strong>Save PDF</strong> opens the print dialog — pick <strong>Save as PDF</strong> for live Hindi text.';
+    }
 
     renderPrintPreview(songs, cfg, isCutout);
   }
@@ -1190,9 +1256,65 @@
     });
   }
 
+  function handleSavePdfClick() {
+    const songs = getPrintSongs();
+    if (!songs.length) return;
+    savePrintPrefs();
+    const entry = getPrebuiltPdfEntry(songs);
+    if (entry) {
+      const a = document.createElement('a');
+      a.href = entry.url;
+      a.download = entry.filename;
+      a.rel = 'noopener';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        if (a.parentNode) a.parentNode.removeChild(a);
+      }, 1000);
+      showToast('Downloading ' + entry.filename);
+      closePrintModal();
+      return;
+    }
+    showToast('Choose "Save as PDF" in the print dialog for live Hindi text');
+    executePrint();
+  }
+
   function printReaderOnly() {
     openPrintModal('single');
   }
+
+  // Used by scripts/build_pdfs.py to render live-text vector PDFs with identical HTML/CSS
+  window.__RENDER_PRINT_JOB__ = function (opts) {
+    const ids = Array.isArray(opts && opts.songIds) ? opts.songIds : null;
+    const songs = ids
+      ? ids.map(id => DATA.shabads.find(s => s.id === id)).filter(Boolean)
+      : DATA.shabads.slice();
+    const prevPrefs = Object.assign({}, state.printPrefs);
+    const prevOverride = state.printRomanOverride;
+    const cfg = PRINT_SIZE_CONFIG[(opts && opts.pageSize) || 'A4'] || PRINT_SIZE_CONFIG.A4;
+    state.printPrefs = {
+      pageSize: cfg.label,
+      cutout: Boolean(opts && opts.cutout),
+      pageBreak: opts && opts.pageBreak === 'per-song' ? 'per-song' : 'flow',
+      scale: typeof (opts && opts.scale) === 'number' ? opts.scale : 1,
+      includeMeta: opts && typeof opts.includeMeta === 'boolean' ? opts.includeMeta : true,
+      includeRoman: Boolean(opts && opts.includeRoman),
+      includeNotes: opts && typeof opts.includeNotes === 'boolean' ? opts.includeNotes : !cfg.cutout,
+      includeHeader: opts && typeof opts.includeHeader === 'boolean' ? opts.includeHeader : true
+    };
+    state.printRomanOverride = null;
+    els.printRoot.innerHTML = buildPrintHtml(songs);
+    applyDynamicPageRule();
+    document.body.classList.add('has-print-job');
+    state.printPrefs = prevPrefs;
+    state.printRomanOverride = prevOverride;
+    return {
+      count: songs.length,
+      pageSize: cfg.label,
+      cutout: Boolean(opts && opts.cutout)
+    };
+  };
 
   function toggleTheme() {
     const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
@@ -1245,6 +1367,7 @@
   // Print Studio Modal bindings
   els.printModalClose.addEventListener('click', closePrintModal);
   els.printCancelBtn.addEventListener('click', closePrintModal);
+  els.printSavePdfBtn.addEventListener('click', handleSavePdfClick);
   els.printConfirmBtn.addEventListener('click', executePrint);
   els.printModal.addEventListener('click', e => {
     if (e.target === els.printModal) closePrintModal();
