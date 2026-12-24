@@ -209,6 +209,132 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- Print Settings Modal / Mobile Sheet -->
+  <div id="print-modal" class="print-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="print-modal-title">
+    <div class="print-sheet" role="document">
+      <div class="print-sheet-header">
+        <div>
+          <h2 id="print-modal-title" class="print-sheet-title">Print &amp; Save PDF</h2>
+          <p id="print-scope-label" class="print-scope-label">Preparing songs…</p>
+        </div>
+        <button id="print-modal-close" class="icon-btn close-btn" type="button" title="Close (Esc)" aria-label="Close print settings">&times;</button>
+      </div>
+
+      <div class="print-sheet-body">
+        <div id="print-scope-group" class="print-section hidden">
+          <span class="print-section-label">What to print</span>
+          <div class="print-segmented" role="radiogroup" aria-label="Print scope">
+            <button type="button" class="print-seg-btn active" data-print-scope="single" aria-pressed="true">This song only</button>
+            <button type="button" class="print-seg-btn" data-print-scope="all" aria-pressed="false">All visible songs</button>
+          </div>
+        </div>
+
+        <div class="print-section">
+          <span class="print-section-label">Page size</span>
+          <div class="print-size-grid" role="radiogroup" aria-label="Page size">
+            <button type="button" class="print-size-card active" data-page-size="A4" aria-pressed="true">
+              <span class="size-icon size-a4" aria-hidden="true"></span>
+              <span class="size-name">A4</span>
+              <span class="size-dim">210 × 297 mm</span>
+              <span class="size-hint">Full page</span>
+            </button>
+            <button type="button" class="print-size-card" data-page-size="A5" aria-pressed="false">
+              <span class="size-icon size-a5" aria-hidden="true"></span>
+              <span class="size-name">A5</span>
+              <span class="size-dim">148 × 210 mm</span>
+              <span class="size-hint">Half / Booklet</span>
+            </button>
+            <button type="button" class="print-size-card" data-page-size="A7" aria-pressed="false">
+              <span class="size-icon size-a7" aria-hidden="true"></span>
+              <span class="size-name">A7</span>
+              <span class="size-dim">74 × 105 mm</span>
+              <span class="size-hint">Pocket card</span>
+            </button>
+            <button type="button" class="print-size-card" data-page-size="A8" aria-pressed="false">
+              <span class="size-icon size-a8" aria-hidden="true"></span>
+              <span class="size-name">A8</span>
+              <span class="size-dim">52 × 74 mm</span>
+              <span class="size-hint">Mini card</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="print-cutout-group" class="print-section hidden">
+          <span class="print-section-label">Pocket format</span>
+          <div class="print-segmented" role="radiogroup" aria-label="Pocket print format">
+            <button type="button" class="print-seg-btn active" data-cutout="false" aria-pressed="true">True page size</button>
+            <button type="button" class="print-seg-btn" data-cutout="true" aria-pressed="false">A4 cut-out sheet</button>
+          </div>
+          <p id="print-cutout-hint" class="print-help-text"></p>
+        </div>
+
+        <div id="print-pagination-group" class="print-section">
+          <span class="print-section-label">Pagination</span>
+          <div class="print-segmented" role="radiogroup" aria-label="Pagination">
+            <button type="button" class="print-seg-btn active" data-page-break="flow" aria-pressed="true">Continuous flow</button>
+            <button type="button" class="print-seg-btn" data-page-break="per-song" aria-pressed="false">One song per page</button>
+          </div>
+        </div>
+
+        <div class="print-section">
+          <div class="print-section-row">
+            <span class="print-section-label">Text size</span>
+            <div class="font-controls print-scale-controls" role="group" aria-label="Print text size">
+              <button id="print-scale-dec" class="icon-btn" type="button" aria-label="Decrease print text size">A&minus;</button>
+              <span id="print-scale-pct" class="font-pct" aria-live="polite">100%</span>
+              <button id="print-scale-inc" class="icon-btn" type="button" aria-label="Increase print text size">A+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="print-section">
+          <span class="print-section-label">Include in print</span>
+          <div class="print-checks">
+            <label class="print-check">
+              <input type="checkbox" id="print-opt-meta" checked>
+              <span>English title, author &amp; singer</span>
+            </label>
+            <label class="print-check">
+              <input type="checkbox" id="print-opt-roman">
+              <span>Roman transliteration <small>(when available)</small></span>
+            </label>
+            <label class="print-check">
+              <input type="checkbox" id="print-opt-notes" checked>
+              <span>Summary &amp; pronunciation notes</span>
+            </label>
+            <label class="print-check">
+              <input type="checkbox" id="print-opt-header" checked>
+              <span>Page header &amp; page numbers</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="print-section">
+          <span class="print-section-label">Layout preview</span>
+          <div class="print-preview-wrap">
+            <div id="print-preview-stage" class="print-preview-stage"></div>
+            <p id="print-preview-meta" class="print-preview-meta"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="print-sheet-footer">
+        <button id="print-cancel-btn" class="icon-btn text-btn" type="button">Cancel</button>
+        <button id="print-confirm-btn" class="primary-btn print-confirm-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <path d="M6 9V3h12v6"></path>
+            <rect x="6" y="14" width="12" height="7"></rect>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+          </svg>
+          <span>Print / Save PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Render Container -->
+  <div id="print-root" class="print-root" aria-hidden="true"></div>
+
   <script src="data.js"></script>
   <script src="gurbani-glossary.js"></script>
   <script src="app.js"></script>

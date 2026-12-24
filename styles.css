@@ -1184,6 +1184,396 @@ mark {
   transform: translateX(-50%) translateY(0);
 }
 
+/* Print Settings Modal / Mobile Bottom Sheet */
+.print-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  background: rgba(14, 21, 37, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  overflow-y: auto;
+}
+
+.print-sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--gold);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.print-sheet-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem 0.85rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.print-sheet-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+.print-scope-label {
+  margin: 0.2rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.print-sheet-body {
+  padding: 1rem 1.25rem 1.2rem;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.print-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.print-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.print-section-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-soft);
+}
+
+.print-size-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.print-size-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16rem;
+  padding: 0.7rem 0.45rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+  min-height: 92px;
+}
+
+.print-size-card:hover {
+  border-color: var(--gold);
+}
+
+.print-size-card.active {
+  border-color: var(--gold);
+  background: var(--gold-bg);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+
+.size-icon {
+  display: block;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+  background: var(--bg-elevated);
+  margin-bottom: 0.25rem;
+  opacity: 0.85;
+}
+
+.print-size-card.active .size-icon {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.size-a4 { width: 22px; height: 31px; }
+.size-a5 { width: 17px; height: 24px; }
+.size-a7 { width: 13px; height: 18px; }
+.size-a8 { width: 10px; height: 14px; }
+
+.size-name {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.size-dim {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.size-hint {
+  font-size: 0.66rem;
+  color: var(--text-soft);
+}
+
+.print-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.print-seg-btn {
+  min-height: 38px;
+  padding: 0.35rem 0.7rem;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.print-seg-btn.active {
+  background: var(--navy);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+[data-theme="dark"] .print-seg-btn.active {
+  background: var(--gold);
+  color: #111827;
+}
+
+.print-help-text {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+
+.print-scale-controls .icon-btn {
+  min-width: 38px;
+  height: 34px;
+}
+
+.print-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.print-check {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 40px;
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 0.88rem;
+  color: var(--text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.print-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.print-check small {
+  color: var(--text-soft);
+}
+
+/* Miniature Live Print Preview */
+.print-preview-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.print-preview-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 148px;
+}
+
+.preview-paper {
+  background: #fff;
+  color: #111;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  position: relative;
+  font-family: var(--font-deva);
+}
+
+.preview-paper.size-A4 { width: 108px; height: 152px; padding: 10px 9px; font-size: 6.2px; }
+.preview-paper.size-A5 { width: 92px; height: 130px; padding: 8px 7px; font-size: 5.5px; }
+.preview-paper.size-A7 { width: 70px; height: 99px; padding: 5px 5px; font-size: 4.4px; }
+.preview-paper.size-A8 { width: 58px; height: 82px; padding: 4px 4px; font-size: 3.9px; }
+
+.preview-paper.is-cutout {
+  width: 108px;
+  height: 152px;
+  padding: 6px;
+}
+
+.preview-cutout-grid {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+}
+
+.preview-cutout-grid.grid-A7 {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+}
+
+.preview-cutout-grid.grid-A8 {
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.preview-cutout-cell {
+  border: 1px dashed #aaa;
+  padding: 2.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  text-align: center;
+  font-size: 3.2px;
+  line-height: 1.25;
+}
+
+.preview-emblem {
+  text-align: center;
+  color: #b87614;
+  font-size: 1.2em;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.preview-title {
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.15em;
+  line-height: 1.2;
+  margin-bottom: 2px;
+  color: #111;
+}
+
+.preview-sub {
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 0.72em;
+  color: #555;
+  margin-bottom: 3px;
+}
+
+.preview-lines {
+  text-align: center;
+  line-height: 1.5;
+  color: #222;
+  white-space: pre-line;
+  overflow: hidden;
+}
+
+.preview-footer {
+  margin-top: auto;
+  padding-top: 2px;
+  border-top: 0.5px solid #ddd;
+  font-family: var(--font-ui);
+  font-size: 0.65em;
+  color: #777;
+  text-align: center;
+}
+
+.print-preview-meta {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.print-sheet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border);
+}
+
+.print-confirm-btn {
+  margin-top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.6rem 1.35rem;
+  font-weight: 600;
+}
+
+.print-confirm-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* Dedicated print root hidden on screen */
+.print-root {
+  display: none;
+}
+
 /* Responsive */
 @media (max-width: 680px) {
   .site-header {
@@ -1211,19 +1601,339 @@ mark {
   .text-btn span {
     display: none;
   }
+
+  .print-backdrop {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .print-sheet {
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+
+  .print-size-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .print-size-card {
+    min-height: 76px;
+    padding: 0.55rem 0.4rem;
+  }
+
+  .print-sheet-footer {
+    justify-content: stretch;
+  }
+
+  .print-sheet-footer .icon-btn,
+  .print-sheet-footer .print-confirm-btn {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .print-sheet-footer .text-btn span {
+    display: inline;
+  }
 }
 
 /* Print Styles */
 @media print {
   @page {
-    margin: 18mm;
+    margin: 16mm;
   }
 
   html, body {
     background: #fff !important;
     color: #000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    display: block !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
+  /* When using the Print Studio (#print-root) */
+  body.has-print-job > :not(#print-root) {
+    display: none !important;
+  }
+
+  body.has-print-job #print-root {
+    display: block !important;
+    width: 100% !important;
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .print-doc {
+    --p-title-hi: 18pt;
+    --p-title-en: 11pt;
+    --p-meta: 9pt;
+    --p-lyric: 12.5pt;
+    --p-line-h: 1.85;
+    --p-stanza-gap: 10pt;
+    --p-song-gap: 20pt;
+    --p-notes: 8.5pt;
+    --p-header: 9pt;
+    --p-emblem: 15pt;
+    --p-scale: 1;
+    font-family: var(--font-deva);
+    color: #000;
+  }
+
+  /* A4: 210 x 297 mm */
+  .print-doc.ps-A4 {
+    --p-title-hi: 18pt;
+    --p-title-en: 11pt;
+    --p-meta: 8.8pt;
+    --p-lyric: 12.5pt;
+    --p-line-h: 1.85;
+    --p-stanza-gap: 10pt;
+    --p-song-gap: 22pt;
+    --p-notes: 8.5pt;
+    --p-header: 8.5pt;
+    --p-emblem: 16pt;
+  }
+
+  /* A5: 148 x 210 mm */
+  .print-doc.ps-A5 {
+    --p-title-hi: 14.5pt;
+    --p-title-en: 9pt;
+    --p-meta: 7.5pt;
+    --p-lyric: 10.2pt;
+    --p-line-h: 1.72;
+    --p-stanza-gap: 7.5pt;
+    --p-song-gap: 16pt;
+    --p-notes: 7.2pt;
+    --p-header: 7.2pt;
+    --p-emblem: 12.5pt;
+  }
+
+  /* A7: 74 x 105 mm (pocket card) */
+  .print-doc.ps-A7 {
+    --p-title-hi: 9.2pt;
+    --p-title-en: 6.2pt;
+    --p-meta: 5.5pt;
+    --p-lyric: 7pt;
+    --p-line-h: 1.5;
+    --p-stanza-gap: 4.5pt;
+    --p-song-gap: 9pt;
+    --p-notes: 5.2pt;
+    --p-header: 5.2pt;
+    --p-emblem: 8.5pt;
+  }
+
+  /* A8: 52 x 74 mm (mini card) */
+  .print-doc.ps-A8 {
+    --p-title-hi: 7.2pt;
+    --p-title-en: 5pt;
+    --p-meta: 4.5pt;
+    --p-lyric: 5.6pt;
+    --p-line-h: 1.42;
+    --p-stanza-gap: 3pt;
+    --p-song-gap: 7pt;
+    --p-notes: 4.4pt;
+    --p-header: 4.4pt;
+    --p-emblem: 6.8pt;
+  }
+
+  .print-doc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8pt;
+    padding-bottom: 4pt;
+    margin-bottom: 10pt;
+    border-bottom: 0.75pt solid #888;
+    font-family: var(--font-ui);
+    font-size: calc(var(--p-header) * var(--p-scale));
+    color: #444;
+  }
+
+  .print-doc-header-title {
+    font-weight: 600;
+    font-family: var(--font-deva);
+    color: #111;
+  }
+
+  .print-song {
+    margin-bottom: var(--p-song-gap);
+    padding-bottom: calc(var(--p-song-gap) * 0.55);
+    border-bottom: 0.5pt solid #ccc;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .print-song:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+
+  .print-doc.is-per-song .print-song {
+    page-break-after: always;
+    break-after: page;
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .print-doc.is-per-song .print-song:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  .print-song-header {
+    text-align: center;
+    margin-bottom: calc(var(--p-stanza-gap) * 0.9);
+    padding-bottom: calc(var(--p-stanza-gap) * 0.55);
+    border-bottom: 0.5pt solid #bbb;
+  }
+
+  .print-song-emblem {
+    font-size: calc(var(--p-emblem) * var(--p-scale));
+    line-height: 1;
+    color: #222;
+    margin-bottom: 1.5pt;
+  }
+
+  .print-song-title-hi {
+    margin: 0;
+    font-family: var(--font-deva);
+    font-size: calc(var(--p-title-hi) * var(--p-scale));
+    font-weight: 700;
+    line-height: 1.3;
+    color: #000;
+  }
+
+  .print-song-title-en {
+    margin: 1pt 0 0;
+    font-family: var(--font-display);
+    font-size: calc(var(--p-title-en) * var(--p-scale));
+    font-weight: 600;
+    color: #333;
+  }
+
+  .print-song-meta {
+    margin: 2pt 0 0;
+    font-family: var(--font-ui);
+    font-size: calc(var(--p-meta) * var(--p-scale));
+    color: #444;
+  }
+
+  .print-song-lyrics {
+    font-family: var(--font-deva);
+    font-size: calc(var(--p-lyric) * var(--p-scale));
+    line-height: var(--p-line-h);
+    text-align: center;
+    color: #000;
+    overflow-wrap: break-word;
+  }
+
+  .print-stanza {
+    margin: 0 0 var(--p-stanza-gap);
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .print-stanza:last-child {
+    margin-bottom: 0;
+  }
+
+  .print-stanza-label {
+    font-family: var(--font-ui);
+    font-size: calc(var(--p-meta) * var(--p-scale));
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 1.5pt;
+  }
+
+  .print-roman-line {
+    font-family: var(--font-ui);
+    font-size: 0.78em;
+    font-style: italic;
+    color: #444;
+    line-height: 1.35;
+    margin-bottom: 1.5pt;
+  }
+
+  .print-refrain-cue {
+    font-size: 0.85em;
+    font-style: italic;
+    color: #444;
+  }
+
+  .print-song-notes {
+    margin-top: calc(var(--p-stanza-gap) * 0.9);
+    padding: 4pt 6pt;
+    border: 0.5pt solid #bbb;
+    border-radius: 2pt;
+    font-family: var(--font-ui);
+    font-size: calc(var(--p-notes) * var(--p-scale));
+    line-height: 1.4;
+    color: #333;
+    text-align: left;
+  }
+
+  .print-song-notes p {
+    margin: 0 0 2pt;
+  }
+
+  .print-song-notes ul {
+    margin: 0;
+    padding-left: 10pt;
+  }
+
+  /* A4 Cut-out Sheet for A7 (2x2) and A8 (3x3) */
+  .print-doc.is-cutout .print-cutout-grid {
+    display: grid;
+    justify-content: center;
+    align-content: start;
+    gap: 5mm;
+  }
+
+  .print-doc.ps-A7.is-cutout .print-cutout-grid {
+    grid-template-columns: repeat(2, 74mm);
+  }
+
+  .print-doc.ps-A8.is-cutout .print-cutout-grid {
+    grid-template-columns: repeat(3, 52mm);
+  }
+
+  .print-doc.is-cutout .print-song {
+    margin: 0 !important;
+    padding: 4mm !important;
+    border: 0.6pt dashed #777 !important;
+    border-radius: 0 !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+    page-break-after: auto !important;
+    break-after: auto !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .print-doc.ps-A7.is-cutout .print-song {
+    width: 74mm;
+    min-height: 105mm;
+  }
+
+  .print-doc.ps-A8.is-cutout .print-song {
+    width: 52mm;
+    min-height: 74mm;
+    padding: 3mm !important;
+  }
+
+  .print-cutout-note {
+    font-family: var(--font-ui);
+    font-size: 7.5pt;
+    color: #555;
+    text-align: center;
+    margin: 0 0 4mm;
+  }
+
+  /* Legacy fallback when printing without Print Studio */
   .top-rule,
   .toolbar,
   .results-bar,
@@ -1276,34 +1986,5 @@ mark {
     border: 1px solid #999;
     color: #333 !important;
     background: transparent !important;
-  }
-
-  /* When printing a single shabad from Reader modal */
-  body.printing-reader .site-header,
-  body.printing-reader .main-content {
-    display: none !important;
-  }
-
-  body.printing-reader .reader-backdrop {
-    position: static !important;
-    background: none !important;
-    padding: 0 !important;
-    display: block !important;
-  }
-
-  body.printing-reader .reader-panel {
-    max-width: none !important;
-    max-height: none !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-
-  body.printing-reader .reader-article {
-    overflow: visible !important;
-    padding: 0 !important;
-  }
-
-  body.printing-reader .reader-links {
-    display: none !important;
   }
 }
